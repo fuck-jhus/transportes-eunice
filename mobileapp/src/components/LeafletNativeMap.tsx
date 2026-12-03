@@ -117,8 +117,8 @@ export const createLeafletDocument = (): string => `<!doctype html>
       -webkit-user-select: none;
       user-select: none;
     }
-    body { background: #171e26; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    .leaflet-container { background: #171e26; touch-action: none !important; }
+    body { background: #161718; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .leaflet-container { background: #161718; touch-action: none !important; }
     .leaflet-tile { image-rendering: auto; }
     .leaflet-control-attribution {
       border-radius: 8px 0 0 0;
@@ -126,24 +126,24 @@ export const createLeafletDocument = (): string => `<!doctype html>
       line-height: 14px !important;
       padding: 1px 5px !important;
     }
-    .map-dark .leaflet-control-attribution { background: rgba(10, 30, 36, .82) !important; color: #b7c7cb; }
-    .map-dark .leaflet-control-attribution a { color: #d7e5e7; }
-    .map-light .leaflet-control-attribution { background: rgba(255, 255, 255, .86) !important; color: #53666b; }
+    .map-dark .leaflet-control-attribution { background: rgba(17, 18, 19, .82) !important; color: #a3a7aa; }
+    .map-dark .leaflet-control-attribution a { color: #f2f3f3; }
+    .map-light .leaflet-control-attribution { background: rgba(255, 255, 255, .86) !important; color: #6b6e70; }
     .leaflet-tile-pane { transition: filter 220ms ease; }
-    .map-light .leaflet-tile-pane { filter: none; }
-    .map-dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.68) brightness(.68) contrast(1.12); }
-    .leaflet-control-zoom { border: 0 !important; box-shadow: 0 10px 28px rgba(0,0,0,.18) !important; }
+    .map-light .leaflet-tile-pane { filter: grayscale(1) contrast(.92) brightness(1.06); }
+    .map-dark .leaflet-tile-pane { filter: grayscale(1) invert(1) contrast(.85) brightness(.82); }
+    .leaflet-control-zoom { border: 0 !important; border-radius: 14px !important; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,.18) !important; }
     .leaflet-control-zoom a {
       width: 48px !important;
       height: 48px !important;
       line-height: 48px !important;
       border: 0 !important;
-      color: #1d2630 !important;
+      color: #0d0d0d !important;
       font-size: 24px !important;
       touch-action: manipulation;
     }
     .leaflet-right .leaflet-control-zoom { margin: 12px 12px 0 0; }
-    .map-dark .leaflet-control-zoom a { background: #142d35; color: #eaf2f3 !important; }
+    .map-dark .leaflet-control-zoom a { background: #161718; color: #f2f3f3 !important; }
     .map-light .leaflet-control-zoom a { background: #fff; }
     @media (max-height: 230px) {
       .leaflet-control-zoom { display: flex; }
@@ -159,17 +159,17 @@ export const createLeafletDocument = (): string => `<!doctype html>
     .nav-marker { width: 42px; height: 42px; display: grid; place-items: center; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
     .nav-marker svg { width: 36px; height: 36px; }
     .bus-marker { display: flex; align-items: center; gap: 5px; width: max-content; transform: translate(-18px, -18px); }
-    .bus-orb { width: 36px; height: 36px; border: 3px solid rgba(255,255,255,.92); border-radius: 12px; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+    .bus-orb { width: 36px; height: 36px; border: 3px solid rgba(255,255,255,.92); border-radius: 50%; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
     .bus-orb svg { width: 19px; height: 19px; color: #fff; }
-    .bus-label { color: #fff; background: rgba(8,25,31,.9); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 5px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; box-shadow: 0 5px 16px rgba(0,0,0,.24); }
+    .bus-label { color: #fff; background: #0d0d0d; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 4px 9px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 10px; font-weight: 700; white-space: nowrap; box-shadow: 0 5px 16px rgba(0,0,0,.24); }
     .destination-pin { width: 38px; height: 45px; position: relative; }
-    .destination-pin .flag { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: #1f5c46; border: 3px solid #fff; box-shadow: 0 5px 16px rgba(0,0,0,.28); }
+    .destination-pin .flag { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: #0d0d0d; border: 3px solid #fff; box-shadow: 0 5px 16px rgba(0,0,0,.28); }
     .destination-pin .flag svg { width: 17px; height: 17px; color: #fff; }
-    .destination-pin::after { content: ""; position: absolute; width: 10px; height: 10px; left: 12px; top: 29px; background: #1f5c46; transform: rotate(45deg); border-right: 2px solid #fff; border-bottom: 2px solid #fff; }
-    .leaflet-popup-content-wrapper { border-radius: 14px; }
+    .destination-pin::after { content: ""; position: absolute; width: 10px; height: 10px; left: 12px; top: 29px; background: #0d0d0d; transform: rotate(45deg); border-right: 2px solid #fff; border-bottom: 2px solid #fff; }
+    .leaflet-popup-content-wrapper { border-radius: 18px; }
     .leaflet-popup-content { margin: 12px 14px; min-width: 150px; }
-    .popup-title { color: #1d2630; font-weight: 800; font-size: 12px; }
-    .popup-copy { color: #64777c; font-size: 10px; margin-top: 4px; }
+    .popup-title { color: #0d0d0d; font-weight: 800; font-size: 12px; }
+    .popup-copy { color: #8e9294; font-size: 10px; margin-top: 4px; }
   </style>
 </head>
 <body class="map-dark">
@@ -290,7 +290,7 @@ export const createLeafletDocument = (): string => `<!doctype html>
           if (entry.selected !== route.selected) {
             entry.selected = route.selected; entry.progress = null;
             entry.outline.setStyle({ color: '#173f87', weight: 8, opacity: route.selected ? .95 : 0 });
-            entry.line.setStyle({ color: route.selected ? '#3b82f6' : '#9aa7b4', weight: route.selected ? 5 : 4, opacity: route.selected ? 1 : .55, dashArray: route.selected ? null : '7 7' });
+            entry.line.setStyle({ color: route.selected ? '#3b82f6' : '#a3a7aa', weight: route.selected ? 5 : 4, opacity: route.selected ? 1 : .55, dashArray: route.selected ? null : '7 7' });
             entry.outline.setLatLngs(points); entry.line.setLatLngs(points);
             if (route.selected) { entry.outline.bringToFront(); entry.line.bringToFront(); }
           }
@@ -383,7 +383,7 @@ export const createLeafletDocument = (): string => `<!doctype html>
           activeBusIds[key] = true;
           var busMarker = busMarkers[key];
           var busAngle = rotation(busMarker, bus.heading);
-          var speedColor = bus.speedKmh > 80 ? '#dc3b48' : (bus.speedKmh > 50 ? '#d98b18' : '#1f7a52');
+          var speedColor = bus.speedKmh > 80 ? '#dc3b48' : (bus.speedKmh > 50 ? '#d98b18' : '#1f9d55');
           var busHtml = '<div class="bus-marker"><div class="bus-orb" style="background:' + speedColor + ';transform:rotate(' + (busAngle || 0) + 'deg)">' + busSvg() + '</div><div class="bus-label">' + escapeHtml(bus.plate) + ' · ' + Math.round(bus.speedKmh) + ' km/h</div></div>';
           var busIcon = icon(busHtml, [170, 42], [18, 21]);
           if (!busMarker) {
@@ -639,7 +639,7 @@ export const LeafletNativeMap = forwardRef<LeafletMapHandle, LeafletNativeMapPro
         showsVerticalScrollIndicator={false}
         overScrollMode="never"
         androidLayerType="hardware"
-        style={[styles.webView, { backgroundColor: theme === 'dark' ? '#171e26' : '#f3ecdf' }]}
+        style={[styles.webView, { backgroundColor: theme === 'dark' ? '#161718' : '#f2f3f3' }]}
         onLayout={() => {
           webViewRef.current?.injectJavaScript('window.__EUNICE_MAP_RESIZE && window.__EUNICE_MAP_RESIZE(); true;');
         }}
@@ -654,15 +654,15 @@ export const LeafletNativeMap = forwardRef<LeafletMapHandle, LeafletNativeMapPro
         }}
       />
       {loading && !failed && (
-        <View style={[styles.overlay, { backgroundColor: theme === 'dark' ? '#171e26' : '#f3ecdf' }]} pointerEvents="none">
-          <ActivityIndicator color="#1f5c46" size="large" />
+        <View style={[styles.overlay, { backgroundColor: theme === 'dark' ? '#161718' : '#f2f3f3' }]} pointerEvents="none">
+          <ActivityIndicator color="#0d0d0d" size="large" />
           <Text style={[styles.statusText, { color: theme === 'dark' ? '#d4e0e2' : '#385159' }]}>Preparando el mapa…</Text>
         </View>
       )}
       {failed && (
-        <View style={[styles.overlay, { backgroundColor: theme === 'dark' ? '#171e26' : '#f3ecdf' }]}>
-          <Text style={[styles.errorTitle, { color: theme === 'dark' ? '#f4f7f7' : '#1d2630' }]}>No se pudo cargar el mapa</Text>
-          <Text style={[styles.errorCopy, { color: theme === 'dark' ? '#9fb2b7' : '#64777c' }]}>Comprueba la conexión a internet e inténtalo nuevamente.</Text>
+        <View style={[styles.overlay, { backgroundColor: theme === 'dark' ? '#161718' : '#f2f3f3' }]}>
+          <Text style={[styles.errorTitle, { color: theme === 'dark' ? '#f4f7f7' : '#0d0d0d' }]}>No se pudo cargar el mapa</Text>
+          <Text style={[styles.errorCopy, { color: theme === 'dark' ? '#9fb2b7' : '#8e9294' }]}>Comprueba la conexión a internet e inténtalo nuevamente.</Text>
           <TouchableOpacity style={styles.retryButton} onPress={retry} activeOpacity={0.82}>
             <Text style={styles.retryText}>Reintentar</Text>
           </TouchableOpacity>
@@ -690,6 +690,6 @@ const styles = StyleSheet.create({
   statusText: { marginTop: 10, fontSize: 12, fontWeight: '700' },
   errorTitle: { fontSize: 15, fontWeight: '900', textAlign: 'center' },
   errorCopy: { marginTop: 6, maxWidth: 260, fontSize: 11, lineHeight: 16, textAlign: 'center' },
-  retryButton: { marginTop: 14, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, backgroundColor: '#1f5c46' },
+  retryButton: { marginTop: 14, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, backgroundColor: '#0d0d0d' },
   retryText: { color: '#fff', fontSize: 11, fontWeight: '900' },
 });

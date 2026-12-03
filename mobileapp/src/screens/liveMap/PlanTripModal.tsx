@@ -81,14 +81,14 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                 <View style={styles.planModalHeader}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View style={styles.planModalHeaderIconSquare}>
-                      <Feather name="navigation" size={16} color="#1f5c46" />
+                      <Feather name="navigation" size={16} color="#0d0d0d" />
                     </View>
                     <Text style={[styles.planModalTitle, mapTheme === 'light' && styles.planModalTitleLight]}>
                       Planifica tu viaje
                     </Text>
                   </View>
                   <TouchableOpacity onPress={() => setShowPlanModal(false)} style={styles.closeModalCircleBtn} activeOpacity={0.7}>
-                    <Feather name="x" size={16} color={mapTheme === 'light' ? '#6f7c89' : '#9aa7b4'} />
+                    <Feather name="x" size={16} color={mapTheme === 'light' ? '#7d8184' : '#a3a7aa'} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -114,7 +114,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                 <TextInput
                   style={[styles.destTextInput, mapTheme === 'light' && styles.destTextInputLight]}
                   placeholder="Busca una ruta, destino o dirección..."
-                  placeholderTextColor={mapTheme === 'light' ? '#71717a' : '#6f7c89'}
+                  placeholderTextColor={mapTheme === 'light' ? '#71717a' : '#7d8184'}
                   value={destinationSearch}
                   onChangeText={handleDestinationSearchChange}
                   autoFocus={true}
@@ -123,7 +123,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                 />
                 {destinationSearch.length > 0 && (
                   <TouchableOpacity onPress={() => handleDestinationSearchChange('')} style={styles.clearSearchInputBtn}>
-                    <Feather name="x" size={14} color="#9aa7b4" />
+                    <Feather name="x" size={14} color="#a3a7aa" />
                   </TouchableOpacity>
                 )}
               </View>
@@ -139,12 +139,12 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
               activeOpacity={0.8}
             >
               <View style={styles.fixOnMapIconBox}>
-                <Feather name="crosshair" size={16} color="#1f5c46" />
+                <Feather name="crosshair" size={16} color="#0d0d0d" />
               </View>
               <Text style={[styles.fixOnMapQuickText, mapTheme === 'light' && styles.fixOnMapQuickTextLight]}>
                 Fijar ubicación personalizada en el mapa
               </Text>
-              <Feather name="chevron-right" size={15} color="#6f7c89" style={{ marginLeft: 'auto' }} />
+              <Feather name="chevron-right" size={15} color="#7d8184" style={{ marginLeft: 'auto' }} />
             </TouchableOpacity>
 
             {/* Botón rápido: Ubicaciones Guardadas */}
@@ -169,7 +169,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                   </Text>
                 </View>
               </View>
-              <Feather name="chevron-right" size={16} color="#1f5c46" />
+              <Feather name="chevron-right" size={16} color="#0d0d0d" />
             </TouchableOpacity>
 
             {/* Contenido del Modal: Rutas Top, Coincidencias de Búsqueda o Historial */}
@@ -182,7 +182,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
             >
               {isSearchingPlaces ? (
                 <View style={styles.searchingBox}>
-                  <ActivityIndicator size="small" color="#1f5c46" />
+                  <ActivityIndicator size="small" color="#0d0d0d" />
                   <Text style={styles.searchingText}>Buscando rutas y direcciones...</Text>
                 </View>
               ) : searchSuggestions.length > 0 ? (
@@ -207,7 +207,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                     >
                       <View style={[styles.placeIconSquare, place.isPredefinedRoute && styles.placeIconSquareRoute, mapTheme === 'light' && styles.placeIconSquareLight]}>
                         {place.isPredefinedRoute ? (
-                          <MaterialCommunityIcons name="bus" size={18} color="#e8a317" />
+                          <MaterialCommunityIcons name="bus" size={18} color="#ff4f00" />
                         ) : (
                           <Feather name="map-pin" size={16} color="#3b82f6" />
                         )}
@@ -229,7 +229,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                           {place.placeType ? `${place.placeType} • ` : ''}{place.address}
                         </Text>
                       </View>
-                      <Feather name="chevron-right" size={16} color="#1f5c46" />
+                      <Feather name="chevron-right" size={16} color="#0d0d0d" />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -241,7 +241,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
                       <View style={styles.topRoutesSectionHeader}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                          <MaterialCommunityIcons name="bus" size={14} color="#1f5c46" />
+                          <MaterialCommunityIcons name="bus" size={14} color="#0d0d0d" />
                           <Text style={styles.topRoutesSectionTitle}>Rutas de la empresa</Text>
                         </View>
                         <View style={styles.topRoutesBadge}>
@@ -273,7 +273,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                             </Text>
                             <View style={styles.topRouteMetricsRow}>
                               <View style={styles.metricPill}>
-                                <Feather name="map-pin" size={10} color="#9aa7b4" style={{ marginRight: 3 }} />
+                                <Feather name="map-pin" size={10} color="#a3a7aa" style={{ marginRight: 3 }} />
                                 <Text style={styles.topRouteMetricItem} numberOfLines={1}>{route.destName}</Text>
                               </View>
                               {route.straightKm !== undefined && (
@@ -284,7 +284,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                               )}
                             </View>
                           </View>
-                          <Feather name="chevron-right" size={16} color="#1f5c46" />
+                          <Feather name="chevron-right" size={16} color="#0d0d0d" />
                         </TouchableOpacity>
                       ))}
                     </View>
@@ -305,7 +305,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                           activeOpacity={0.75}
                         >
                           <View style={[styles.placeIconSquare, mapTheme === 'light' && styles.placeIconSquareLight]}>
-                            <Feather name="clock" size={15} color="#9aa7b4" />
+                            <Feather name="clock" size={15} color="#a3a7aa" />
                           </View>
                           <View style={{ flex: 1 }}>
                             <Text style={[styles.suggestionName, mapTheme === 'light' && styles.suggestionNameLight]} numberOfLines={1}>
@@ -315,7 +315,7 @@ export const PlanTripModal: React.FC<PlanTripModalProps> = ({
                               {item.address}
                             </Text>
                           </View>
-                          <Feather name="chevron-right" size={14} color="#6f7c89" />
+                          <Feather name="chevron-right" size={14} color="#7d8184" />
                         </TouchableOpacity>
                       ))}
                     </View>

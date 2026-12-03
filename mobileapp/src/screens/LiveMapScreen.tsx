@@ -991,7 +991,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                 onPress={() => setViewMode('map')}
                 activeOpacity={0.8}
               >
-                <Feather name="navigation" size={13} color={viewMode === 'map' ? '#ffffff' : (mapTheme === 'light' ? '#6f7c89' : '#9aa7b4')} />
+                <Feather name="navigation" size={13} color={viewMode === 'map' ? '#ffffff' : (mapTheme === 'light' ? '#7d8184' : '#a3a7aa')} />
                 <Text style={[styles.segmentBtnText, mapTheme === 'light' && styles.segmentBtnTextLight, viewMode === 'map' && styles.segmentBtnTextActive]}>
                   Mapa GPS
                 </Text>
@@ -1002,7 +1002,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                 onPress={() => setViewMode('feed')}
                 activeOpacity={0.8}
               >
-                <Feather name="radio" size={13} color={viewMode === 'feed' ? '#ffffff' : (mapTheme === 'light' ? '#6f7c89' : '#9aa7b4')} />
+                <Feather name="radio" size={13} color={viewMode === 'feed' ? '#ffffff' : (mapTheme === 'light' ? '#7d8184' : '#a3a7aa')} />
                 <Text style={[styles.segmentBtnText, mapTheme === 'light' && styles.segmentBtnTextLight, viewMode === 'feed' && styles.segmentBtnTextActive]}>
                   Feed Unidades
                 </Text>
@@ -1019,7 +1019,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                 <Feather
                   name={isAdminHeaderCollapsed ? "chevron-down" : "chevron-up"}
                   size={18}
-                  color={isAdminHeaderCollapsed ? "#ffffff" : "#e8a317"}
+                  color={isAdminHeaderCollapsed ? "#ffffff" : "#ff4f00"}
                 />
               </TouchableOpacity>
             )}
@@ -1069,11 +1069,11 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                       onPress={() => setShowFleetModal(true)}
                       activeOpacity={0.8}
                     >
-                      <MaterialCommunityIcons name="bus" size={14} color="#e8a317" style={{ marginRight: 4 }} />
+                      <MaterialCommunityIcons name="bus" size={14} color="#ff4f00" style={{ marginRight: 4 }} />
                       <Text style={styles.adminFleetBtnText} numberOfLines={2}>
                         {realFleetBuses.length === 0 ? 'Sin ubicación reciente' : `${realFleetBuses.length} ${realFleetBuses.length === 1 ? 'unidad con señal' : 'unidades con señal'}`}
                       </Text>
-                      <Feather name="chevron-down" size={12} color="#9aa7b4" style={{ marginLeft: 4 }} />
+                      <Feather name="chevron-down" size={12} color="#a3a7aa" style={{ marginLeft: 4 }} />
                     </TouchableOpacity>
                   </View>
 
@@ -1082,14 +1082,14 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                       style={[styles.adminActionPillBtn, mapTheme === 'light' && styles.adminActionPillBtnLight]}
                       onPress={handleCenterOnUser}
                     >
-                      <Feather name="crosshair" size={13} color="#1f5c46" style={{ marginRight: 4 }} />
+                      <Feather name="crosshair" size={13} color="#0d0d0d" style={{ marginRight: 4 }} />
                       <Text style={[styles.adminActionPillBtnText, mapTheme === 'light' && styles.adminActionPillBtnTextLight]}>Mi Ubicación GPS</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={[styles.adminActionPillBtn, mapTheme === 'light' && styles.adminActionPillBtnLight]}
                       onPress={handleRecenterFleet}
                     >
-                      <Feather name="maximize-2" size={13} color="#1f5c46" style={{ marginRight: 4 }} />
+                      <Feather name="maximize-2" size={13} color="#0d0d0d" style={{ marginRight: 4 }} />
                       <Text style={[styles.adminActionPillBtnText, mapTheme === 'light' && styles.adminActionPillBtnTextLight]}>Centrar Flota</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -1097,7 +1097,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                       onPress={() => setIsAdminHeaderCollapsed(true)}
                       activeOpacity={0.7}
                     >
-                      <Feather name="chevron-up" size={16} color={mapTheme === 'light' ? '#6f7c89' : '#9aa7b4'} />
+                      <Feather name="chevron-up" size={16} color={mapTheme === 'light' ? '#7d8184' : '#a3a7aa'} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -1128,7 +1128,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                     ) : (
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Buscar destino"
                         style={styles.pilotSearchButton} onPress={() => setShowPlanModal(true)}>
-                        <Feather name="search" size={20} color="#1f5c46" />
+                        <Feather name="search" size={20} color="#0d0d0d" />
                         <View style={styles.pilotToolbarCopy}>
                           <Text style={[styles.pilotToolbarTitle, mapTheme === 'light' && styles.pilotToolbarTitleLight]}>Buscar destino</Text>
                           <Text style={[styles.pilotToolbarSubtitle, mapTheme === 'light' && styles.pilotToolbarSubtitleLight]} numberOfLines={2}>{isPrivacyMode ? 'GPS pausado por privacidad' : originInputText}</Text>
@@ -1138,7 +1138,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Opciones del mapa"
                       accessibilityState={{ expanded: showMapOptions }} style={styles.pilotOptionsButton}
                       onPress={() => setShowMapOptions(value => !value)}>
-                      <Feather name="more-horizontal" size={22} color={mapTheme === 'light' ? '#1d2630' : '#f3ecdf'} />
+                      <Feather name="more-horizontal" size={22} color={mapTheme === 'light' ? '#0d0d0d' : '#f2f3f3'} />
                     </TouchableOpacity>
                   </View>
                   {!isTripActive && activeRoutesList.length > 1 && (
@@ -1300,13 +1300,13 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                       onPress={() => setSelectedFloatingBus(null)}
                       activeOpacity={0.7}
                     >
-                      <Feather name="x" size={16} color="#9aa7b4" />
+                      <Feather name="x" size={16} color="#a3a7aa" />
                     </TouchableOpacity>
                   </View>
 
                   <View style={styles.quickCardBottomRow}>
                     <View style={styles.quickCardStatusPillLive}>
-                      <Feather name="radio" size={11} color="#1f7a52" style={{ marginRight: 4 }} />
+                      <Feather name="radio" size={11} color="#1f9d55" style={{ marginRight: 4 }} />
                       <Text style={styles.quickCardStatusTextLive}>En Rastreo</Text>
                     </View>
 
@@ -1361,7 +1361,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                       disabled={isPrivacyMode}
                       style={[styles.floatingGpsCenterBtn, mapTheme === 'light' && styles.floatingGpsCenterBtnLight,
                         isPrivacyMode && { opacity: .45 }]} onPress={handleCenterOnUser}>
-                      <Feather name="crosshair" size={23} color={mapTheme === 'light' ? '#1d2630' : '#f3ecdf'} />
+                      <Feather name="crosshair" size={23} color={mapTheme === 'light' ? '#0d0d0d' : '#f2f3f3'} />
                     </TouchableOpacity>
                   )}
                 </View>
@@ -1374,7 +1374,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                         <Feather
                           name={isAddingLocationToSaved ? "bookmark" : "map-pin"}
                           size={15}
-                          color={isAddingLocationToSaved ? "#f59e0b" : "#1f5c46"}
+                          color={isAddingLocationToSaved ? "#f59e0b" : "#0d0d0d"}
                         />
                       </View>
                       <View style={{ flex: 1 }}>
@@ -1393,7 +1393,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                       <TextInput
                         style={[styles.savedLocationNameInput, mapTheme === 'light' && styles.savedLocationNameInputLight]}
                         placeholder="Nombre del lugar (Ej: Taller Central, Parada Norte)..."
-                        placeholderTextColor={mapTheme === 'light' ? '#71717a' : '#9aa7b4'}
+                        placeholderTextColor={mapTheme === 'light' ? '#71717a' : '#a3a7aa'}
                         value={customPinName}
                         onChangeText={setCustomPinName}
                         autoFocus={true}
@@ -1478,14 +1478,14 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
               <View style={[styles.serverRouteModalCard, mapTheme === 'light' && styles.serverRouteModalCardLight]}>
                 <View style={styles.serverRouteModalHeader}>
                   <View style={styles.serverRouteModalIcon}>
-                    <Feather name="bookmark" size={20} color="#1f5c46" />
+                    <Feather name="bookmark" size={20} color="#0d0d0d" />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.serverRouteModalEyebrow, mapTheme === 'light' && styles.serverRouteModalEyebrowLight]}>RUTA FRECUENTE</Text>
                     <Text style={[styles.serverRouteModalTitle, mapTheme === 'light' && styles.serverRouteModalTitleLight]}>Guardar recorrido</Text>
                   </View>
                   <TouchableOpacity onPress={() => setShowServerRouteModal(false)} style={styles.serverRouteModalClose} disabled={savingServerRoute}>
-                    <Feather name="x" size={18} color={mapTheme === 'light' ? '#6f7c89' : '#cbd5e1'} />
+                    <Feather name="x" size={18} color={mapTheme === 'light' ? '#7d8184' : '#cbd5e1'} />
                   </TouchableOpacity>
                 </View>
 
@@ -1514,7 +1514,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                   maxLength={100}
                   autoFocus
                   placeholder="Ej. Terminal - Centro"
-                  placeholderTextColor="#6f7c89"
+                  placeholderTextColor="#7d8184"
                   style={[styles.serverRouteInput, mapTheme === 'light' && styles.serverRouteInputLight]}
                 />
                 {serverRouteError && <Text style={styles.serverRouteErrorText}>{serverRouteError}</Text>}

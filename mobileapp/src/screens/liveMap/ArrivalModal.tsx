@@ -37,7 +37,7 @@ export const ArrivalModal: React.FC<ArrivalModalProps> = ({
       <DialogViewport>
         <View style={[styles.arrivalModalCard, mapTheme === 'light' && styles.arrivalModalCardLight]}>
           <View style={styles.arrivalIconCircle}>
-            <Feather name="check-circle" size={30} color="#1f7a52" />
+            <Feather name="check-circle" size={30} color="#1f9d55" />
           </View>
 
           <Text style={[styles.arrivalModalTitle, mapTheme === 'light' && styles.arrivalModalTitleLight]}>

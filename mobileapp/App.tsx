@@ -499,24 +499,25 @@ const MainNavigator: React.FC = () => {
           </View>
 
           {!isDesktop && !keyboardVisible && (
-            <View style={[styles.bottomNav, { paddingBottom: Math.max(insets.bottom, 7) }]}>
+            <View style={[styles.bottomNav, { marginBottom: Math.max(insets.bottom, 10) }]}>
               {mobilePrimaryTabs.map((tab) => {
                 const active = tab.id === activeTab;
                 return (
                   <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} key={tab.id} style={styles.bottomNavItem} onPress={() => selectTab(tab.id)}>
                     <View style={[styles.bottomIconBox, active && styles.bottomIconBoxActive]}>
-                      <Feather name={tab.icon} size={20} color={active ? colors.accent : colors.muted} />
+                      <Feather name={tab.icon} size={20} color={active ? DOCK_ACTIVE : DOCK_MUTED} />
+                      <Text style={[styles.bottomNavLabel, active && styles.bottomNavLabelActive]}>{tab.label}</Text>
+                      {active && <View style={styles.bottomActiveDot} />}
                     </View>
-                    <Text style={[styles.bottomNavLabel, active && styles.bottomNavLabelActive]}>{tab.label}</Text>
                   </Pressable>
                 );
               })}
               <Pressable accessibilityRole="button" accessibilityLabel={`Más secciones${chatUnreadCount ? `, ${chatUnreadCount} mensajes sin leer` : ''}`} style={styles.bottomNavItem} onPress={() => setDrawerOpen(true)}>
                 <View style={styles.bottomIconBox}>
-                  <Feather name="grid" size={20} color={colors.muted} />
+                  <Feather name="grid" size={20} color={DOCK_MUTED} />
+                  <Text style={styles.bottomNavLabel}>Más</Text>
                   {chatUnreadCount > 0 && <View style={styles.bottomUnreadBadge}><Text style={styles.navUnreadText}>{chatUnreadCount > 9 ? '9+' : chatUnreadCount}</Text></View>}
                 </View>
-                <Text style={styles.bottomNavLabel}>Más</Text>
               </Pressable>
             </View>
           )}
@@ -630,6 +631,10 @@ export default function App() {
   );
 }
 
+const DOCK_ACTIVE = '#ffffff';
+const DOCK_MUTED = '#9a9ea1';
+const isDarkDock = (colors: AppColors) => colors.canvas === '#0a0a0a';
+
 const createStyles = (colors: AppColors, isDesktop: boolean) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.canvas },
   shell: { flex: 1, flexDirection: 'row', backgroundColor: colors.canvas },
@@ -680,18 +685,20 @@ const createStyles = (colors: AppColors, isDesktop: boolean) => StyleSheet.creat
   privacyQuickButtonActive: { backgroundColor: colors.accent },
   privacyQuickText: { color: colors.ink, fontSize: 12.5, fontWeight: '700' },
   screen: { flex: 1, minHeight: 0 },
-  bottomNav: { minHeight: 70, paddingHorizontal: 10, paddingTop: 8, flexDirection: 'row', backgroundColor: colors.surface, shadowColor: '#1e2a24', shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
-  bottomNavItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  bottomIconBox: { width: 56, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  bottomUnreadBadge: { position: 'absolute', right: -7, top: -5, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger, borderWidth: 1.5, borderColor: colors.surface },
-  bottomIconBoxActive: { backgroundColor: colors.accentSoft },
-  bottomNavLabel: { color: colors.muted, fontSize: 11, fontWeight: '600' },
-  bottomNavLabelActive: { color: colors.ink, fontWeight: '800' },
+  // Dock «Mapa primero»: barra negra flotante con un punto naranja en la sección activa.
+  bottomNav: { marginHorizontal: 12, marginTop: 6, padding: 6, borderRadius: 22, flexDirection: 'row', gap: 4, backgroundColor: isDarkDock(colors) ? '#1a1b1c' : '#0d0d0d', borderWidth: isDarkDock(colors) ? 1 : 0, borderColor: '#2a2c2e', shadowColor: '#000000', shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 12 },
+  bottomNavItem: { flex: 1 },
+  bottomIconBox: { minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 3, position: 'relative' },
+  bottomUnreadBadge: { position: 'absolute', right: 10, top: 4, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.highlight },
+  bottomIconBoxActive: { backgroundColor: '#2a2a2a' },
+  bottomActiveDot: { position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, backgroundColor: colors.highlight },
+  bottomNavLabel: { color: DOCK_MUTED, fontSize: 10.5, fontWeight: '600' },
+  bottomNavLabelActive: { color: DOCK_ACTIVE, fontWeight: '700' },
   drawerLayer: { flex: 1, flexDirection: 'row' },
   drawerBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim },
   drawer: { width: '82%', maxWidth: 320, height: '100%', backgroundColor: colors.nav, shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 30, elevation: 20 },
   modalLayer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  modalBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#04121cb8' },
+  modalBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim },
   confirmCard: { width: '100%', maxWidth: 420, borderRadius: 28, padding: 24, backgroundColor: colors.surface },
   confirmIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.dangerSoft },
   confirmTitle: { color: colors.ink, fontSize: 20, fontWeight: '800', marginTop: 16 },

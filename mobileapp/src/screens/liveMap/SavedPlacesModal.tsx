@@ -59,7 +59,7 @@ export const SavedPlacesModal: React.FC<SavedPlacesModalProps> = ({
                 </View>
               </View>
               <TouchableOpacity onPress={() => setShowSavedPlacesModal(false)} style={styles.closeModalCircleBtn} activeOpacity={0.7}>
-                <Feather name="x" size={16} color={mapTheme === 'light' ? '#6f7c89' : '#9aa7b4'} />
+                <Feather name="x" size={16} color={mapTheme === 'light' ? '#7d8184' : '#a3a7aa'} />
               </TouchableOpacity>
             </View>
 
@@ -81,7 +81,7 @@ export const SavedPlacesModal: React.FC<SavedPlacesModalProps> = ({
                 <Text style={styles.addNewPlaceTitle}>Agregar ubicación nueva</Text>
                 <Text style={styles.addNewPlaceSub}>Toca aquí para elegir el punto exacto en el mapa</Text>
               </View>
-              <Feather name="chevron-right" size={16} color="#1f5c46" />
+              <Feather name="chevron-right" size={16} color="#0d0d0d" />
             </TouchableOpacity>
 
             {/* Lista de Ubicaciones Guardadas */}
@@ -97,7 +97,7 @@ export const SavedPlacesModal: React.FC<SavedPlacesModalProps> = ({
 
                 {savedFavorites.length === 0 ? (
                   <View style={styles.emptySavedPlacesBox}>
-                    <Feather name="map-pin" size={28} color="#6f7c89" style={{ marginBottom: 8 }} />
+                    <Feather name="map-pin" size={28} color="#7d8184" style={{ marginBottom: 8 }} />
                     <Text style={[styles.emptySavedPlacesText, mapTheme === 'light' && styles.emptySavedPlacesTextLight]}>
                       Aún no tienes ubicaciones guardadas
                     </Text>

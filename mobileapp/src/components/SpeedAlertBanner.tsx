@@ -26,7 +26,7 @@ export const SpeedAlertBanner: React.FC<{ alert: SpeedAlertState; top: number }>
       <Animated.View style={[styles.edge, { opacity: glow }]} />
       <Animated.View accessibilityRole="alert" accessibilityLiveRegion="assertive"
         style={[styles.card, { top: top + 10, transform: [{ translateY }, { scale }] }]}>
-        <View style={styles.icon}><Feather name="alert-triangle" size={30} color="#B23A2E" /></View>
+        <View style={styles.icon}><Feather name="alert-triangle" size={30} color="#d92d20" /></View>
         <View style={styles.copy}>
           <Text style={styles.title}>¡Reduce la velocidad!</Text>
           <Text style={styles.body}>Exceso de velocidad · límite {SPEED_LIMIT_KMH} km/h</Text>
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   edge: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderWidth: 6, borderColor: '#E5483B' },
   card: {
     position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingVertical: 14, paddingHorizontal: 14, borderRadius: 24, backgroundColor: '#B23A2E',
+    paddingVertical: 14, paddingHorizontal: 14, borderRadius: 24, backgroundColor: '#d92d20',
     shadowColor: '#7A1E16', shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 16,
   },
   icon: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#FFF4F1', alignItems: 'center', justifyContent: 'center' },
