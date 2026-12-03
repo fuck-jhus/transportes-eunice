@@ -1,35 +1,36 @@
 import { Platform, StyleSheet } from 'react-native';
+import { fonts } from '../../theme/fonts';
 
 export const styles = StyleSheet.create({
-  pilotToolbar: { backgroundColor: '#161718', paddingHorizontal: 14, paddingVertical: 8, gap: 6 },
+  pilotToolbar: { backgroundColor: '#161718', marginHorizontal: 12, marginTop: 4, marginBottom: 8, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 6, gap: 6, shadowColor: '#000000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.1, shadowRadius: 14, elevation: 4 },
   pilotToolbarLight: { backgroundColor: '#ffffff' },
   pilotToolbarRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pilotToolbarCopy: { flex: 1, minWidth: 0 },
-  pilotToolbarTitle: { color: '#f2f3f3', fontSize: 16, fontWeight: '700' },
+  pilotToolbarTitle: { color: '#f2f3f3', fontSize: 16, fontFamily: fonts.bold },
   pilotToolbarTitleLight: { color: '#0d0d0d' },
-  pilotToolbarSubtitle: { color: '#a3a7aa', fontSize: 13, lineHeight: 19, marginTop: 3 },
+  pilotToolbarSubtitle: { color: '#a3a7aa', fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, marginTop: 3 },
   pilotToolbarSubtitleLight: { color: '#6b6e70' },
   pilotSearchButton: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
   pilotOptionsButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   pilotRouteActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   pilotRouteChoices: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  pilotRemaining: { flex: 1, minWidth: 120, fontSize: 12, color: '#a3a7aa' },
+  pilotRemaining: { flex: 1, minWidth: 120, fontFamily: fonts.regular, fontSize: 12, color: '#a3a7aa' },
   pilotTextButton: { minHeight: 48, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
-  pilotActionText: { fontSize: 13, color: '#ff4f00', fontWeight: '700' },
+  pilotActionText: { fontSize: 13, color: '#ff4f00', fontFamily: fonts.bold },
   pilotActionTextLight: { color: '#000000' },
-  pilotStopText: { fontSize: 13, color: '#f27b7b', fontWeight: '700' },
+  pilotStopText: { fontSize: 13, color: '#f27b7b', fontFamily: fonts.bold },
   pilotStopTextLight: { color: '#b73a45' },
   pilotStartButton: { minHeight: 48, paddingHorizontal: 20, borderRadius: 12, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
-  pilotStartText: { color: '#ffffff', fontSize: 14, fontWeight: '700' },
+  pilotStartText: { color: '#ffffff', fontSize: 14, fontFamily: fonts.bold },
   pilotErrorRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  pilotWarningText: { color: '#e5a64a', fontSize: 13 },
+  pilotWarningText: { color: '#e5a64a', fontFamily: fonts.regular, fontSize: 13 },
   pilotWarningTextLight: { color: '#946011' },
   container: {
     flex: 1,
     backgroundColor: '#0a0a0a',
   },
   containerLight: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#f2f3f3',
   },
 
   /* Cabecera Admin */
@@ -55,7 +56,7 @@ export const styles = StyleSheet.create({
   adminHeaderTitle: {
     flexShrink: 1,
     fontSize: 14,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     color: '#ffffff',
   },
   adminHeaderTitleLight: {
@@ -75,7 +76,7 @@ export const styles = StyleSheet.create({
     flexShrink: 1,
     color: '#ffffff',
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   adminHeaderActionsRow: {
     flexDirection: 'row',
@@ -101,7 +102,7 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#ffffff',
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   adminActionPillBtnTextLight: {
     color: '#111213',
@@ -175,7 +176,7 @@ export const styles = StyleSheet.create({
   pilotTelemetryQuickText: {
     color: '#ff4f00',
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   pilotTelemetryQuickTextLight: {
     color: '#0d0d0d',
@@ -194,7 +195,7 @@ export const styles = StyleSheet.create({
   searchPlaceholderText: {
     color: '#a3a7aa',
     fontSize: 15,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   searchPlaceholderTextLight: {
     color: '#7d8184',
@@ -202,7 +203,7 @@ export const styles = StyleSheet.create({
   searchTripTitle: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   searchTripTitleLight: {
     color: '#111213',
@@ -210,7 +211,7 @@ export const styles = StyleSheet.create({
   searchTripSub: {
     color: '#7d8184',
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
     marginTop: 2,
   },
   searchTripSubLight: {
@@ -237,7 +238,7 @@ export const styles = StyleSheet.create({
   saveServerRoutePillBtnText: {
     color: '#ff4f00',
     fontSize: 12,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   cancelRoutePillBtn: {
     flex: 1,
@@ -250,7 +251,7 @@ export const styles = StyleSheet.create({
   cancelRoutePillBtnText: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   startTripPillBtn: {
     flex: 1.5,
@@ -268,7 +269,7 @@ export const styles = StyleSheet.create({
   startTripPillBtnText: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   cancelTripActiveBtn: {
     width: '100%',
@@ -286,7 +287,7 @@ export const styles = StyleSheet.create({
   cancelTripActiveBtnText: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
 
   /* Guardar ruta del viaje activo */
@@ -323,9 +324,9 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(216, 95, 40, 0.32)',
   },
-  serverRouteModalEyebrow: { color: '#ff4f00', fontSize: 10, fontWeight: '900', letterSpacing: 1.1 },
+  serverRouteModalEyebrow: { color: '#ff4f00', fontSize: 10, fontFamily: fonts.extrabold, letterSpacing: 1.1 },
   serverRouteModalEyebrowLight: { color: '#c84f1e' },
-  serverRouteModalTitle: { color: '#ffffff', fontSize: 19, fontWeight: '900', marginTop: 2 },
+  serverRouteModalTitle: { color: '#ffffff', fontSize: 19, fontFamily: fonts.extrabold, marginTop: 2 },
   serverRouteModalTitleLight: { color: '#111213' },
   serverRouteModalClose: {
     width: 36,
@@ -348,10 +349,10 @@ export const styles = StyleSheet.create({
   serverRouteOriginDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#0d0d0d', marginTop: 5 },
   serverRouteDestinationDot: { width: 10, height: 10, borderRadius: 3, backgroundColor: '#ef4444', marginTop: 5 },
   serverRoutePathLine: { width: 2, height: 18, marginLeft: 4, marginVertical: 4, backgroundColor: '#3b555c' },
-  serverRoutePathLabel: { color: '#78909a', fontSize: 9, fontWeight: '900', letterSpacing: 0.8 },
-  serverRoutePathValue: { color: '#f8fafc', fontSize: 13, fontWeight: '800', marginTop: 2 },
+  serverRoutePathLabel: { color: '#78909a', fontSize: 9, fontFamily: fonts.extrabold, letterSpacing: 0.8 },
+  serverRoutePathValue: { color: '#f8fafc', fontSize: 13, fontFamily: fonts.extrabold, marginTop: 2 },
   serverRoutePathValueLight: { color: '#111213' },
-  serverRouteInputLabel: { color: '#d9e3e7', fontSize: 12, fontWeight: '800', marginBottom: 7 },
+  serverRouteInputLabel: { color: '#d9e3e7', fontSize: 12, fontFamily: fonts.extrabold, marginBottom: 7 },
   serverRouteInputLabelLight: { color: '#333638' },
   serverRouteInput: {
     height: 48,
@@ -362,10 +363,10 @@ export const styles = StyleSheet.create({
     color: '#ffffff',
     paddingHorizontal: 14,
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   serverRouteInputLight: { backgroundColor: '#f8fafc', borderColor: '#cbd5e1', color: '#111213' },
-  serverRouteErrorText: { color: '#fb7185', fontSize: 11, fontWeight: '700', marginTop: 8 },
+  serverRouteErrorText: { color: '#fb7185', fontSize: 11, fontFamily: fonts.bold, marginTop: 8 },
   serverRouteModalActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
   serverRouteCancelBtn: {
     flex: 1,
@@ -378,7 +379,7 @@ export const styles = StyleSheet.create({
     borderColor: '#31515a',
   },
   serverRouteCancelBtnLight: { backgroundColor: '#f8fafc', borderColor: '#cbd5e1' },
-  serverRouteCancelBtnText: { color: '#d9e3e7', fontSize: 13, fontWeight: '800' },
+  serverRouteCancelBtnText: { color: '#d9e3e7', fontSize: 13, fontFamily: fonts.extrabold },
   serverRouteCancelBtnTextLight: { color: '#333638' },
   serverRouteSaveBtn: {
     flex: 1.25,
@@ -391,7 +392,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#0d0d0d',
   },
   serverRouteSaveBtnDisabled: { opacity: 0.5 },
-  serverRouteSaveBtnText: { color: '#ffffff', fontSize: 13, fontWeight: '900' },
+  serverRouteSaveBtnText: { color: '#ffffff', fontSize: 13, fontFamily: fonts.extrabold },
 
   /* Mapa */
   mapCard: {
@@ -499,7 +500,7 @@ export const styles = StyleSheet.create({
   liveOriginBadgeText: {
     color: '#60a5fa',
     fontSize: 8,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     letterSpacing: 0.2,
   },
 
@@ -534,7 +535,7 @@ export const styles = StyleSheet.create({
   nativeBusBadgeText: {
     color: '#ffffff',
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
 
   /* Callout de Bus */
@@ -544,28 +545,28 @@ export const styles = StyleSheet.create({
   },
   calloutTitle: {
     fontSize: 14,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     color: '#111213',
     marginBottom: 2,
   },
   calloutSub: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: '#2563eb',
   },
   calloutRoute: {
-    fontSize: 11,
+    fontFamily: fonts.regular, fontSize: 11,
     color: '#7d8184',
     marginTop: 2,
   },
   calloutSpeed: {
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
     marginTop: 3,
   },
   calloutBtnText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
     color: '#2563eb',
     marginTop: 4,
     textAlign: 'center',
@@ -653,51 +654,12 @@ export const styles = StyleSheet.create({
     left: 20,
     zIndex: 990,
   },
-  floatingSpeedometerOuter: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: '#111213',
-    borderWidth: 2.5,
-    borderColor: '#3b82f6',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 6,
-    elevation: 8,
-  },
-  floatingSpeedometerWarning: {
-    borderColor: '#f59e0b',
-  },
-  floatingSpeedometerDanger: {
-    borderColor: '#ef4444',
-  },
-  floatingSpeedometerInner: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#161718',
-    borderRadius: 29,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingBottom: 2,
-  },
-  speedometerValueText: {
-    color: '#ffffff',
-    fontSize: 22,
-    fontWeight: '900',
-    lineHeight: 24,
-    marginTop: 2,
-    letterSpacing: -0.5,
-  },
-  speedometerUnitText: {
-    color: '#a3a7aa',
-    fontSize: 9,
-    fontWeight: '800',
-    marginTop: -2,
-    letterSpacing: 0.2,
-  },
+  floatingSpeedometerOuter: { minWidth: 86, height: 66, paddingHorizontal: 12, borderRadius: 20, backgroundColor: '#0d0d0d', borderWidth: 2, borderColor: '#0d0d0d', justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 14, elevation: 10 },
+  floatingSpeedometerWarning: { borderColor: '#ff4f00' },
+  floatingSpeedometerDanger: { backgroundColor: '#d92d20', borderColor: '#d92d20' },
+  floatingSpeedometerInner: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
+  speedometerValueText: { color: '#ffffff', fontSize: 28, fontFamily: fonts.extrabold, lineHeight: 30, letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  speedometerUnitText: { color: '#a3a7aa', fontSize: 10, fontFamily: fonts.mono, marginTop: 1 },
 
   /* 🛡️ Banner de Privacidad (Compacto y ubicado abajo de la barra de búsqueda) */
   privacyTopAlertCard: {
@@ -724,7 +686,7 @@ export const styles = StyleSheet.create({
   privacyTopAlertTitle: {
     color: '#ffffff',
     fontSize: 11.5,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
     letterSpacing: -0.2,
   },
   privacyTopAlertTitleLight: {
@@ -732,7 +694,7 @@ export const styles = StyleSheet.create({
   },
   privacyTopAlertSub: {
     color: '#a3a7aa',
-    fontSize: 10,
+    fontFamily: fonts.regular, fontSize: 10,
     marginTop: 1,
   },
   privacyTopAlertSubLight: {
@@ -751,7 +713,7 @@ export const styles = StyleSheet.create({
   privacyTopAlertBtnText: {
     color: '#ffffff',
     fontSize: 10.5,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
 
   /* 🛡️ Botón Flotante de Privacidad / Desactivar Ubicación */
@@ -802,7 +764,7 @@ export const styles = StyleSheet.create({
   privacyBadgePillText: {
     color: '#ffffff',
     fontSize: 8.5,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     letterSpacing: 0.2,
     textAlign: 'center',
   },
@@ -840,7 +802,7 @@ export const styles = StyleSheet.create({
   },
   reminderTitle: {
     fontSize: 18,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     color: '#ffffff',
     textAlign: 'center',
     marginBottom: 8,
@@ -849,7 +811,7 @@ export const styles = StyleSheet.create({
     color: '#09090b',
   },
   reminderDescription: {
-    fontSize: 13,
+    fontFamily: fonts.regular, fontSize: 13,
     color: '#a1a1aa',
     textAlign: 'center',
     lineHeight: 18,
@@ -872,7 +834,7 @@ export const styles = StyleSheet.create({
   reminderActivateBtnText: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   reminderDismissBtn: {
     backgroundColor: '#27272a',
@@ -887,7 +849,7 @@ export const styles = StyleSheet.create({
   reminderDismissBtnText: {
     color: '#a1a1aa',
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   reminderDismissBtnTextLight: {
     color: '#71717a',
@@ -954,32 +916,12 @@ export const styles = StyleSheet.create({
   wazeBadgeText: {
     color: '#ffffff',
     fontSize: 7,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     letterSpacing: 0.2,
   },
 
-  floatingGpsCenterBtn: {
-    position: 'absolute',
-    bottom: 24,
-    right: 12,
-    width: 48,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: '#1f2022',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#35515a',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  floatingGpsCenterBtnLight: {
-    backgroundColor: '#ffffff',
-    borderColor: '#dce5e3',
-  },
+  floatingGpsCenterBtn: { position: 'absolute', bottom: 24, right: 12, width: 52, height: 52, borderRadius: 16, backgroundColor: '#161718', justifyContent: 'center', alignItems: 'center', shadowColor: '#000000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 12, elevation: 6 },
+  floatingGpsCenterBtnLight: { backgroundColor: '#ffffff' },
   gpsCenterTargetOuter: {
     width: 22,
     height: 22,
@@ -1036,14 +978,14 @@ export const styles = StyleSheet.create({
   pinConfirmTitle: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   pinConfirmTitleLight: {
     color: '#111213',
   },
   pinConfirmSubtitle: {
     color: '#7d8184',
-    fontSize: 12,
+    fontFamily: fonts.regular, fontSize: 12,
     marginTop: 2,
   },
   pinConfirmSubtitleLight: {
@@ -1066,7 +1008,7 @@ export const styles = StyleSheet.create({
   pinCancelBtnText: {
     color: '#a3a7aa',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   pinCancelBtnTextLight: {
     color: '#6b6e70',
@@ -1081,7 +1023,7 @@ export const styles = StyleSheet.create({
   pinConfirmBtnText: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
 
   /* 📌 Banner Superior en Vivo de Texto Ingresado (Para Piloto) */
@@ -1106,12 +1048,12 @@ export const styles = StyleSheet.create({
   pilotLiveInputBadgeText: {
     color: '#000000',
     fontSize: 9,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   pilotLiveInputText: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     flex: 1,
   },
 
@@ -1178,7 +1120,7 @@ export const styles = StyleSheet.create({
   },
   planModalTitle: {
     fontSize: 17,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     color: '#ffffff',
   },
   planModalTitleLight: {
@@ -1195,7 +1137,7 @@ export const styles = StyleSheet.create({
   closeModalText: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   routeInputsBox: {
     backgroundColor: '#161718',
@@ -1241,7 +1183,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     color: '#a1a1aa',
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   originTextInputLight: {
     color: '#52525b',
@@ -1250,7 +1192,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     color: '#ffffff',
     fontSize: 15,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   destTextInputLight: {
     color: '#09090b',
@@ -1288,7 +1230,7 @@ export const styles = StyleSheet.create({
   fixOnMapQuickText: {
     color: '#e2e8f0',
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   fixOnMapQuickTextLight: {
     color: '#111213',
@@ -1307,7 +1249,7 @@ export const styles = StyleSheet.create({
   searchingText: {
     color: '#a1a1aa',
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   suggestionItemRow: {
     flexDirection: 'row',
@@ -1347,14 +1289,14 @@ export const styles = StyleSheet.create({
   suggestionName: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   suggestionNameLight: {
     color: '#09090b',
   },
   suggestionAddress: {
     color: '#a1a1aa',
-    fontSize: 12,
+    fontFamily: fonts.regular, fontSize: 12,
     marginTop: 2,
   },
   suggestionAddressLight: {
@@ -1371,7 +1313,7 @@ export const styles = StyleSheet.create({
   placeDistanceBadgeText: {
     color: '#ffffff',
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
 
   /* Rutas Más Usadas de la Semana */
@@ -1387,7 +1329,7 @@ export const styles = StyleSheet.create({
   topRoutesSectionTitle: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     letterSpacing: -0.2,
   },
   topRoutesBadge: {
@@ -1401,7 +1343,7 @@ export const styles = StyleSheet.create({
   topRoutesBadgeText: {
     color: '#ff4f00',
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   topRoutesList: {
     gap: 8,
@@ -1439,7 +1381,7 @@ export const styles = StyleSheet.create({
   topRouteCardName: {
     color: '#ffffff',
     fontSize: 13.5,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
     flex: 1,
   },
   topRouteCardNameLight: {
@@ -1456,11 +1398,11 @@ export const styles = StyleSheet.create({
   topRouteCodeText: {
     color: '#ffffff',
     fontSize: 10,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   topRouteCardSub: {
     color: '#a3a7aa',
-    fontSize: 11,
+    fontFamily: fonts.regular, fontSize: 11,
     marginTop: 2,
   },
   topRouteCardSubLight: {
@@ -1489,17 +1431,17 @@ export const styles = StyleSheet.create({
   topRouteMetricItem: {
     color: '#cbd5e1',
     fontSize: 10,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   topRouteMetricHighlight: {
     color: '#f59e0b',
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   topRouteSelectArrow: {
     color: '#0d0d0d',
     fontSize: 16,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     marginLeft: 4,
   },
 
@@ -1510,7 +1452,7 @@ export const styles = StyleSheet.create({
   sectionTitle: {
     color: '#a3a7aa',
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
     marginBottom: 8,
     textTransform: 'uppercase',
   },
@@ -1519,7 +1461,7 @@ export const styles = StyleSheet.create({
   },
   emptyHistoryText: {
     color: '#7d8184',
-    fontSize: 13,
+    fontFamily: fonts.regular, fontSize: 13,
     fontStyle: 'italic',
     paddingVertical: 10,
   },
@@ -1553,13 +1495,13 @@ export const styles = StyleSheet.create({
   },
   cancelTripModalTitle: {
     fontSize: 17,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     color: '#ffffff',
     textAlign: 'center',
     marginBottom: 8,
   },
   cancelTripModalDescription: {
-    fontSize: 13,
+    fontFamily: fonts.regular, fontSize: 13,
     color: '#a3a7aa',
     textAlign: 'center',
     marginBottom: 20,
@@ -1580,7 +1522,7 @@ export const styles = StyleSheet.create({
   cancelTripModalKeepBtnText: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   cancelTripModalConfirmBtn: {
     flex: 1,
@@ -1592,7 +1534,7 @@ export const styles = StyleSheet.create({
   cancelTripModalConfirmBtnText: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
 
   /* 🏁 Modal Llegada a Destino */
@@ -1635,7 +1577,7 @@ export const styles = StyleSheet.create({
   },
   arrivalModalTitle: {
     fontSize: 18,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     color: '#ffffff',
     textAlign: 'center',
     marginBottom: 4,
@@ -1646,7 +1588,7 @@ export const styles = StyleSheet.create({
   },
   arrivalModalQuestion: {
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
     color: '#1f9d55',
     textAlign: 'center',
     marginBottom: 14,
@@ -1681,21 +1623,21 @@ export const styles = StyleSheet.create({
   arrivalDestinationName: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   arrivalDestinationNameLight: {
     color: '#111213',
   },
   arrivalDestinationAddress: {
     color: '#a3a7aa',
-    fontSize: 11,
+    fontFamily: fonts.regular, fontSize: 11,
     marginTop: 1,
   },
   arrivalDestinationAddressLight: {
     color: '#7d8184',
   },
   arrivalModalHint: {
-    fontSize: 11,
+    fontFamily: fonts.regular, fontSize: 11,
     color: '#7d8184',
     textAlign: 'center',
     marginBottom: 18,
@@ -1726,7 +1668,7 @@ export const styles = StyleSheet.create({
   arrivalCancelBtnText: {
     color: '#a3a7aa',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   arrivalCancelBtnTextLight: {
     color: '#6b6e70',
@@ -1748,7 +1690,7 @@ export const styles = StyleSheet.create({
   arrivalFinishBtnText: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
 
   /* Modal Flota */
@@ -1827,7 +1769,7 @@ export const styles = StyleSheet.create({
   },
   fleetModalTitle: {
     fontSize: 18,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     color: '#ffffff',
     letterSpacing: -0.25,
   },
@@ -1837,7 +1779,7 @@ export const styles = StyleSheet.create({
   fleetModalSubtitle: {
     color: '#a3a7aa',
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
     marginTop: 2,
   },
   fleetModalSubtitleLight: {
@@ -1858,7 +1800,7 @@ export const styles = StyleSheet.create({
   fleetModalCountText: {
     color: '#0d0d0d',
     fontSize: 13,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   fleetModalCloseButton: {
     width: 42,
@@ -1893,7 +1835,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   fleetSearchInputLight: {
     color: '#111213',
@@ -1937,9 +1879,9 @@ export const styles = StyleSheet.create({
   fleetEmptyIconLight: {
     backgroundColor: '#f0f1f1',
   },
-  fleetEmptyTitle: { color: '#ffffff', fontWeight: '900', fontSize: 16, marginBottom: 5, textAlign: 'center' },
+  fleetEmptyTitle: { color: '#ffffff', fontFamily: fonts.extrabold, fontSize: 16, marginBottom: 5, textAlign: 'center' },
   fleetEmptyTitleLight: { color: '#111213' },
-  fleetEmptyMessage: { maxWidth: 310, color: '#a3a7aa', fontSize: 13, lineHeight: 19, textAlign: 'center' },
+  fleetEmptyMessage: { maxWidth: 310, color: '#a3a7aa', fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, textAlign: 'center' },
   fleetEmptyMessageLight: { color: '#7d8184' },
   fleetBusItemCard: {
     flexDirection: 'row',
@@ -1974,7 +1916,7 @@ export const styles = StyleSheet.create({
   fleetBusItemPlate: {
     color: '#ffffff',
     fontSize: 15,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   fleetBusItemPlateLight: {
     color: '#111213',
@@ -1982,7 +1924,7 @@ export const styles = StyleSheet.create({
   fleetBusItemPilot: {
     color: '#cbd5e1',
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     marginTop: 2,
   },
   fleetBusItemPilotLight: {
@@ -1990,7 +1932,7 @@ export const styles = StyleSheet.create({
   },
   fleetBusItemRoute: {
     color: '#a3a7aa',
-    fontSize: 12,
+    fontFamily: fonts.regular, fontSize: 12,
     marginTop: 2,
   },
   fleetBusItemRouteLight: {
@@ -2009,12 +1951,12 @@ export const styles = StyleSheet.create({
   fleetBusItemSpeedText: {
     color: '#ffffff',
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   fleetModalHint: {
     color: '#7d8184',
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
     textAlign: 'center',
     marginTop: 6,
   },
@@ -2044,7 +1986,7 @@ export const styles = StyleSheet.create({
   savedLocationsBadgeText: {
     color: '#38bdf8',
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   recentTripsPreviewList: {
     marginTop: 4,
@@ -2079,19 +2021,19 @@ export const styles = StyleSheet.create({
   recentTripNumberText: {
     color: '#38bdf8',
     fontSize: 10,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   recentTripNameText: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   recentTripNameTextLight: {
     color: '#09090b',
   },
   recentTripTimeText: {
     color: '#a3a7aa',
-    fontSize: 11,
+    fontFamily: fonts.regular, fontSize: 11,
     marginTop: 1,
   },
   recentTripTimeTextLight: {
@@ -2108,7 +2050,7 @@ export const styles = StyleSheet.create({
   quickStartTripMiniBtnText: {
     color: '#ffffff',
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   savedLocationsQuickBtn: {
     flexDirection: 'row',
@@ -2140,14 +2082,14 @@ export const styles = StyleSheet.create({
   savedLocationsQuickTitle: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   savedLocationsQuickTitleLight: {
     color: '#09090b',
   },
   savedLocationsQuickSub: {
     color: '#71717a',
-    fontSize: 11,
+    fontFamily: fonts.regular, fontSize: 11,
     marginTop: 1,
   },
   savedLocationsQuickSubLight: {
@@ -2156,7 +2098,7 @@ export const styles = StyleSheet.create({
   savedArrowText: {
     color: '#eab308',
     fontSize: 15,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   addNewSavedPlaceBtn: {
     flexDirection: 'row',
@@ -2185,17 +2127,17 @@ export const styles = StyleSheet.create({
   addNewPlaceTitle: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   addNewPlaceSub: {
     color: '#93c5fd',
-    fontSize: 11,
+    fontFamily: fonts.regular, fontSize: 11,
     marginTop: 1,
   },
   addNewPlaceArrow: {
     color: '#3b82f6',
     fontSize: 16,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   emptySavedPlacesBox: {
     alignItems: 'center',
@@ -2206,7 +2148,7 @@ export const styles = StyleSheet.create({
   emptySavedPlacesText: {
     color: '#ffffff',
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
     textAlign: 'center',
   },
   emptySavedPlacesTextLight: {
@@ -2214,7 +2156,7 @@ export const styles = StyleSheet.create({
   },
   emptySavedPlacesSub: {
     color: '#71717a',
-    fontSize: 12,
+    fontFamily: fonts.regular, fontSize: 12,
     textAlign: 'center',
     marginTop: 4,
     lineHeight: 16,
@@ -2248,14 +2190,14 @@ export const styles = StyleSheet.create({
   savedPlaceNameText: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   savedPlaceNameTextLight: {
     color: '#09090b',
   },
   savedPlaceAddressText: {
     color: '#a1a1aa',
-    fontSize: 11,
+    fontFamily: fonts.regular, fontSize: 11,
     marginTop: 2,
   },
   savedPlaceAddressTextLight: {
@@ -2264,7 +2206,7 @@ export const styles = StyleSheet.create({
   savedPlaceDistText: {
     color: '#eab308',
     fontSize: 10,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     marginTop: 2,
   },
   deleteSavedPlaceBtn: {
@@ -2281,7 +2223,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   savedLocationNameInputLight: {
     backgroundColor: '#f4f4f5',
@@ -2342,7 +2284,7 @@ export const styles = StyleSheet.create({
   floatingPanelReopenText: {
     color: '#ffffff',
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   topSegmentedBar: {
     flex: 1,
@@ -2383,21 +2325,21 @@ export const styles = StyleSheet.create({
   segmentBtnText: {
     color: '#a3a7aa',
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   segmentBtnTextLight: {
     color: '#7d8184',
   },
   segmentBtnTextActive: {
     color: '#ffffff',
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
 
   /* --- Tarjeta Flotante Quick Card Exacta al Diseño de la Web App Eunice --- */
   adminHeaderCoordsText: {
     color: '#a3a7aa',
     fontSize: 9.5,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
     marginTop: 2,
   },
   floatingSaaSQuickCard: {
@@ -2434,7 +2376,7 @@ export const styles = StyleSheet.create({
   quickCardAvatarInitial: {
     color: '#ffffff',
     fontSize: 16,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   quickCardMetaCol: {
     flex: 1,
@@ -2442,7 +2384,7 @@ export const styles = StyleSheet.create({
   quickCardNameText: {
     color: '#ffffff',
     fontSize: 12,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   quickCardPilotRoleBadge: {
     backgroundColor: 'rgba(124, 58, 237, 0.2)',
@@ -2455,18 +2397,18 @@ export const styles = StyleSheet.create({
   quickCardPilotRoleText: {
     color: '#d3d6d8',
     fontSize: 8.5,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
   },
   quickCardRouteText: {
     color: '#a3a7aa',
     fontSize: 10,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
     marginTop: 1,
   },
   quickCardSpeedText: {
     color: '#34c778',
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
     marginTop: 1,
   },
   quickCardCloseBtn: {
@@ -2498,7 +2440,7 @@ export const styles = StyleSheet.create({
   quickCardStatusTextLive: {
     color: '#34c778',
     fontSize: 10,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
   quickCardTraceRouteBtn: {
     flexDirection: 'row',
@@ -2516,7 +2458,7 @@ export const styles = StyleSheet.create({
   quickCardTraceRouteText: {
     color: '#ffffff',
     fontSize: 11,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
   },
 
   /* --- Panel de Navegación Activa y Asistente de Carriles --- */
@@ -2554,7 +2496,7 @@ export const styles = StyleSheet.create({
   },
   navDistanceCountdown: {
     fontSize: 18,
-    fontWeight: '900',
+    fontFamily: fonts.extrabold,
     color: '#1f9d55',
     letterSpacing: -0.3,
   },
@@ -2563,7 +2505,7 @@ export const styles = StyleSheet.create({
   },
   navInstructionMain: {
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: '#f8fafc',
     marginTop: 1,
   },
@@ -2606,7 +2548,7 @@ export const styles = StyleSheet.create({
   },
   laneLabelBadgeText: {
     fontSize: 10.5,
-    fontWeight: '800',
+    fontFamily: fonts.extrabold,
     color: '#34c778',
   },
   navFooterRow: {
@@ -2618,7 +2560,7 @@ export const styles = StyleSheet.create({
   navFooterSub: {
     fontSize: 11,
     color: '#a3a7aa',
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
     flex: 1,
   },
   navFooterSubLight: {
@@ -2637,6 +2579,6 @@ export const styles = StyleSheet.create({
   cancelTripCompactBtnText: {
     color: '#ef4444',
     fontSize: 11.5,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
 });

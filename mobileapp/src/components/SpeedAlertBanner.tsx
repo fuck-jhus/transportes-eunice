@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { SPEED_LIMIT_KMH, type SpeedAlertState } from '../utils/speedAlert';
+import { fonts } from '../theme/fonts';
 
 /** Aviso grande y pulsante que queda encima de cualquier pantalla mientras dure el exceso. */
 export const SpeedAlertBanner: React.FC<{ alert: SpeedAlertState; top: number }> = ({ alert, top }) => {
@@ -50,9 +51,9 @@ const styles = StyleSheet.create({
   },
   icon: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#FFF4F1', alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1, minWidth: 0 },
-  title: { color: '#FFFFFF', fontSize: 19, fontWeight: '900', letterSpacing: -0.3 },
-  body: { color: '#FFE3DE', fontSize: 13, fontWeight: '700', marginTop: 3 },
+  title: { color: '#FFFFFF', fontSize: 19, fontFamily: fonts.extrabold, letterSpacing: -0.3 },
+  body: { color: '#FFE3DE', fontSize: 13, fontFamily: fonts.bold, marginTop: 3 },
   speed: { alignItems: 'center', minWidth: 62 },
-  speedValue: { color: '#FFFFFF', fontSize: 32, fontWeight: '900', lineHeight: 34, fontVariant: ['tabular-nums'] },
-  speedUnit: { color: '#FFE3DE', fontSize: 11, fontWeight: '800' },
+  speedValue: { color: '#FFFFFF', fontSize: 32, fontFamily: fonts.extrabold, lineHeight: 34, fontVariant: ['tabular-nums'] },
+  speedUnit: { color: '#FFE3DE', fontSize: 11, fontFamily: fonts.extrabold },
 });

@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { LEAFLET_CSS, LEAFLET_JS } from '../screens/leafletAssets';
+import { fonts } from '../theme/fonts';
 
 export interface MapCoordinate {
   latitude: number;
@@ -687,9 +688,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
   },
-  statusText: { marginTop: 10, fontSize: 12, fontWeight: '700' },
-  errorTitle: { fontSize: 15, fontWeight: '900', textAlign: 'center' },
-  errorCopy: { marginTop: 6, maxWidth: 260, fontSize: 11, lineHeight: 16, textAlign: 'center' },
+  statusText: { marginTop: 10, fontSize: 12, fontFamily: fonts.bold },
+  errorTitle: { fontSize: 15, fontFamily: fonts.extrabold, textAlign: 'center' },
+  errorCopy: { marginTop: 6, maxWidth: 260, fontFamily: fonts.regular, fontSize: 11, lineHeight: 16, textAlign: 'center' },
   retryButton: { marginTop: 14, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, backgroundColor: '#0d0d0d' },
-  retryText: { color: '#fff', fontSize: 11, fontWeight: '900' },
+  retryText: { color: '#fff', fontSize: 11, fontFamily: fonts.extrabold },
 });

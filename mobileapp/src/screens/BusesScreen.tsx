@@ -5,6 +5,7 @@ import api from '../api/client';
 import { ResourceNotice } from '../components/ResourceNotice';
 import { useToast } from '../context/ToastContext';
 import { useAppTheme, type AppColors } from '../theme/AppTheme';
+import { fonts } from '../theme/fonts';
 import { AppTextField, EmptyState, PrimaryButton, ScreenHeader, ScreenScroll, SurfaceCard, uiStyles } from '../components/MobileUI';
 import type { UserSession } from '../types/telemetry';
 
@@ -138,10 +139,10 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   busCard: { flexDirection: 'row', alignItems: 'center' },
   busIcon: { width: 48, height: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
   busCopy: { flex: 1, minWidth: 0, marginLeft: 13 },
-  plate: { color: colors.ink, fontSize: 15, fontWeight: '900' },
-  model: { color: colors.muted, fontSize: 11.5, marginTop: 3 },
+  plate: { color: colors.ink, fontSize: 15, fontFamily: fonts.extrabold },
+  model: { color: colors.muted, fontFamily: fonts.regular, fontSize: 11.5, marginTop: 3 },
   pilotRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 7 },
-  pilot: { color: colors.subtle, fontSize: 10 },
+  pilot: { color: colors.subtle, fontFamily: fonts.regular, fontSize: 10 },
   status: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 6 },
-  statusText: { fontSize: 9.5, fontWeight: '900' },
+  statusText: { fontSize: 9.5, fontFamily: fonts.extrabold },
 });

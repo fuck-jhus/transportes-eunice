@@ -5,6 +5,7 @@ import api, { getApiOrigin } from '../api/client';
 import { ResourceNotice } from '../components/ResourceNotice';
 import { useToast } from '../context/ToastContext';
 import { useAppTheme, type AppColors } from '../theme/AppTheme';
+import { fonts } from '../theme/fonts';
 import type { UserSession, ViajeActivo } from '../types/telemetry';
 import type { NavigationTarget } from '../types/navigation';
 import { newMessageId as newOperationId } from '../utils/chatIdentity';
@@ -253,7 +254,7 @@ export const TripsScreen: React.FC<TripsScreenProps> = ({ user, onTripChanged, o
 };
 
 const OptionSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <View style={{ marginTop: 15 }}><Text style={{ color: '#8a999d', fontSize: 10, fontWeight: '800', marginBottom: 7 }}>{title}</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>{children}</ScrollView></View>
+  <View style={{ marginTop: 15 }}><Text style={{ color: '#8a999d', fontSize: 10, fontFamily: fonts.extrabold, marginBottom: 7 }}>{title}</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>{children}</ScrollView></View>
 );
 
 const DetailRow = ({ styles, colors, icon, label, value }: { styles: ReturnType<typeof createStyles>; colors: AppColors; icon: React.ComponentProps<typeof Feather>['name']; label: string; value: string }) => (
@@ -263,32 +264,32 @@ const DetailRow = ({ styles, colors, icon, label, value }: { styles: ReturnType<
 const createStyles = (colors: AppColors) => StyleSheet.create({
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   dispatchAction: { alignItems: 'flex-end', marginTop: 17 },
-  optionEmpty: { color: colors.muted, fontSize: 10.5, fontWeight: '700', paddingVertical: 9 },
+  optionEmpty: { color: colors.muted, fontSize: 10.5, fontFamily: fonts.bold, paddingVertical: 9 },
   loader: { marginTop: 34 },
   list: { gap: 10 },
   tripCard: { flexDirection: 'row', alignItems: 'center' },
   tripIcon: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   tripCopy: { flex: 1, minWidth: 0, marginHorizontal: 12 },
   tripTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  route: { flex: 1, color: colors.ink, fontSize: 13.5, fontWeight: '900' },
+  route: { flex: 1, color: colors.ink, fontSize: 13.5, fontFamily: fonts.extrabold },
   stateBadge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
-  stateText: { fontSize: 8.5, fontWeight: '900' },
-  tripMeta: { color: colors.muted, fontSize: 10.5, marginTop: 4 },
-  tripDate: { color: colors.subtle, fontSize: 9.5, marginTop: 4 },
+  stateText: { fontSize: 8.5, fontFamily: fonts.extrabold },
+  tripMeta: { color: colors.muted, fontFamily: fonts.regular, fontSize: 10.5, marginTop: 4 },
+  tripDate: { color: colors.subtle, fontFamily: fonts.regular, fontSize: 9.5, marginTop: 4 },
   modalLayer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 18 },
   modalBackdrop: { position: 'absolute', inset: 0, backgroundColor: '#04121cba' } as any,
   detailCard: { width: '100%', maxWidth: 460, borderRadius: 22, padding: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineStrong },
   detailHeader: { flexDirection: 'row', alignItems: 'center' },
   detailIcon: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
   detailHeaderCopy: { flex: 1, marginLeft: 11 },
-  detailTitle: { color: colors.ink, fontSize: 16, fontWeight: '900' },
-  detailId: { color: colors.muted, fontSize: 10, marginTop: 2 },
+  detailTitle: { color: colors.ink, fontSize: 16, fontFamily: fonts.extrabold },
+  detailId: { color: colors.muted, fontFamily: fonts.regular, fontSize: 10, marginTop: 2 },
   closeDetail: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   detailRows: { paddingVertical: 17, marginVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line, gap: 13 },
   detailRow: { flexDirection: 'row', alignItems: 'center' },
   detailRowIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceRaised, marginRight: 10 },
-  detailLabel: { color: colors.subtle, fontSize: 9.5, fontWeight: '800' },
-  detailValue: { color: colors.ink, fontSize: 11.5, fontWeight: '800', marginTop: 2 },
+  detailLabel: { color: colors.subtle, fontSize: 9.5, fontFamily: fonts.extrabold },
+  detailValue: { color: colors.ink, fontSize: 11.5, fontFamily: fonts.extrabold, marginTop: 2 },
   detailActions: { gap: 10 },
-  publicLink: { color: colors.accent, fontSize: 9.5, lineHeight: 14, textAlign: 'center' },
+  publicLink: { color: colors.accent, fontFamily: fonts.regular, fontSize: 9.5, lineHeight: 14, textAlign: 'center' },
 });

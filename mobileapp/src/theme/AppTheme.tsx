@@ -70,6 +70,8 @@ export const darkColors = {
   white: '#ffffff',
 } as const;
 
+export { fonts } from './fonts';
+
 export type AppColors = { readonly [K in keyof typeof lightColors]: string };
 
 interface AppThemeContextValue {

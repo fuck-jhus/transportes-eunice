@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import api from '../api/client';
+import { fonts } from '../theme/fonts';
 
 export const ScoresScreen: React.FC = () => {
   const [pilots, setPilots] = useState<any[]>([]);
@@ -108,21 +109,21 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#09161b' },
   content: { padding: 14, paddingBottom: 36 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  title: { fontSize: 18, fontWeight: '900', color: '#ffffff' },
-  subtitle: { fontSize: 11, color: '#94a3b8', marginTop: 2 },
+  title: { fontSize: 18, fontFamily: fonts.extrabold, color: '#ffffff' },
+  subtitle: { fontFamily: fonts.regular, fontSize: 11, color: '#94a3b8', marginTop: 2 },
   addBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#d85f28', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12 },
-  addBtnText: { color: '#ffffff', fontWeight: '800', fontSize: 11 },
+  addBtnText: { color: '#ffffff', fontFamily: fonts.extrabold, fontSize: 11 },
   emptyDarkCard: { backgroundColor: '#102229', padding: 24, borderRadius: 20, alignItems: 'center', marginTop: 14, borderWidth: 1, borderColor: '#254047' },
-  emptyTitle: { color: '#ffffff', fontSize: 15, fontWeight: '900', marginBottom: 4 },
-  emptyText: { color: '#94a3b8', fontSize: 12, textAlign: 'center' },
+  emptyTitle: { color: '#ffffff', fontSize: 15, fontFamily: fonts.extrabold, marginBottom: 4 },
+  emptyText: { color: '#94a3b8', fontFamily: fonts.regular, fontSize: 12, textAlign: 'center' },
   scoreDarkCard: { backgroundColor: '#102229', padding: 14, borderRadius: 16, marginBottom: 10, borderWidth: 1, borderColor: '#254047' },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   medalSquare: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#254047', borderWidth: 1, borderColor: '#355159', alignItems: 'center', justifyContent: 'center' },
-  rankNumberText: { color: '#ff9b6c', fontSize: 15, fontWeight: '900' },
-  pilotName: { color: '#ffffff', fontWeight: '900', fontSize: 13.5 },
+  rankNumberText: { color: '#ff9b6c', fontSize: 15, fontFamily: fonts.extrabold },
+  pilotName: { color: '#ffffff', fontFamily: fonts.extrabold, fontSize: 13.5 },
   statusPillRow: { marginTop: 2 },
-  statusText: { fontSize: 11, fontWeight: '800' },
+  statusText: { fontSize: 11, fontFamily: fonts.extrabold },
   scoreBadge: { backgroundColor: '#09161b', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#254047' },
-  scoreNumber: { fontSize: 17, fontWeight: '900' },
-  scoreMax: { color: '#64748b', fontSize: 9, fontWeight: '700', marginTop: -2 },
+  scoreNumber: { fontSize: 17, fontFamily: fonts.extrabold },
+  scoreMax: { color: '#64748b', fontSize: 9, fontFamily: fonts.bold, marginTop: -2 },
 });

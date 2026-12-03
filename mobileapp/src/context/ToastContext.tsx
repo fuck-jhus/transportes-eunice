@@ -3,6 +3,7 @@ import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../theme/AppTheme';
+import { fonts } from '../theme/fonts';
 
 export type ToastTone = 'success' | 'error' | 'warning' | 'info';
 
@@ -84,6 +85,6 @@ const styles = StyleSheet.create({
   },
   iconBox: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1, marginLeft: 11 },
-  title: { fontSize: 13, fontWeight: '800', marginBottom: 2 },
-  message: { fontSize: 12, fontWeight: '600', lineHeight: 17 },
+  title: { fontSize: 13, fontFamily: fonts.extrabold, marginBottom: 2 },
+  message: { fontSize: 12, fontFamily: fonts.semibold, lineHeight: 17 },
 });

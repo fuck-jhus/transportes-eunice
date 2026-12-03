@@ -6,6 +6,7 @@ import { DEFAULT_CENTER, formatRelativeTime, getDistanceKm } from './geo';
 import { type NavigationPlace } from '../../types/navigation';
 import React from 'react';
 import type { SavedLocation } from '../LiveMapScreen';
+import { fonts } from '../../theme/fonts';
 
 export interface SavedPlacesModalProps {
   active: boolean;
@@ -53,7 +54,7 @@ export const SavedPlacesModal: React.FC<SavedPlacesModalProps> = ({
                   <Text style={[styles.planModalTitle, mapTheme === 'light' && styles.planModalTitleLight]}>
                     Ubicaciones Guardadas
                   </Text>
-                  <Text style={{ color: '#71717a', fontSize: 12, marginTop: 1 }}>
+                  <Text style={{ color: '#71717a', fontFamily: fonts.regular, fontSize: 12, marginTop: 1 }}>
                     Puntos frecuentes y paradas personalizadas
                   </Text>
                 </View>
@@ -186,7 +187,7 @@ export const SavedPlacesModal: React.FC<SavedPlacesModalProps> = ({
                           </Text>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
                             <Feather name="clock" size={10} color="#60a5fa" />
-                            <Text style={{ color: '#60a5fa', fontSize: 10, fontWeight: '700' }}>
+                            <Text style={{ color: '#60a5fa', fontSize: 10, fontFamily: fonts.bold }}>
                               {formatRelativeTime(trip.timestamp || Date.now())}
                             </Text>
                           </View>

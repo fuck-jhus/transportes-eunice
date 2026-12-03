@@ -23,6 +23,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { placeStorageKey } from '../services/userPlaces';
 import { useToast } from '../context/ToastContext';
 import { useAppTheme } from '../theme/AppTheme';
+import { fonts } from '../theme/fonts';
 import { DialogViewport } from '../components/MobileUI';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import api from '../api/client';
@@ -1419,7 +1420,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                           onPress={handleSaveCurrentPinLocation}
                           activeOpacity={0.8}
                         >
-                          <Text style={[styles.pinConfirmBtnText, { color: '#000000', fontWeight: '900' }]}>⭐ Guardar Ubicación</Text>
+                          <Text style={[styles.pinConfirmBtnText, { color: '#000000', fontFamily: fonts.extrabold }]}>⭐ Guardar Ubicación</Text>
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity

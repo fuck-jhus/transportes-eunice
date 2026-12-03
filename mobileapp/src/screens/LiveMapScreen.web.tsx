@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenHeader, ScreenScroll, SurfaceCard } from '../components/MobileUI';
 import { useAppTheme, type AppColors } from '../theme/AppTheme';
+import { fonts } from '../theme/fonts';
 import type { MobileTrackingSnapshot } from '../types/telemetry';
 
 export interface LiveMapScreenProps {
@@ -65,12 +66,12 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   mapGlow: { position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: colors.accentSoft, opacity: 0.6 },
   pin: { width: 62, height: 62, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent, borderWidth: 5, borderColor: colors.surface },
   previewCopy: { marginTop: 24, maxWidth: 390, alignItems: 'center', paddingHorizontal: 18 },
-  previewEyebrow: { color: colors.accent, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
-  previewTitle: { color: colors.ink, fontSize: 17, fontWeight: '900', textAlign: 'center', marginTop: 6 },
-  previewText: { color: colors.muted, fontSize: 11.5, lineHeight: 17, textAlign: 'center', marginTop: 7 },
+  previewEyebrow: { color: colors.accent, fontSize: 9, fontFamily: fonts.extrabold, letterSpacing: 1 },
+  previewTitle: { color: colors.ink, fontSize: 17, fontFamily: fonts.extrabold, textAlign: 'center', marginTop: 6 },
+  previewText: { color: colors.muted, fontFamily: fonts.regular, fontSize: 11.5, lineHeight: 17, textAlign: 'center', marginTop: 7 },
   statusCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   statusIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
   statusCopy: { flex: 1 },
-  statusTitle: { color: colors.ink, fontSize: 12.5, fontWeight: '900' },
-  statusText: { color: colors.muted, fontSize: 10.5, marginTop: 3 },
+  statusTitle: { color: colors.ink, fontSize: 12.5, fontFamily: fonts.extrabold },
+  statusText: { color: colors.muted, fontFamily: fonts.regular, fontSize: 10.5, marginTop: 3 },
 });

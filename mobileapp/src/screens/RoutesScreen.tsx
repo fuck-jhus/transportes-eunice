@@ -6,6 +6,7 @@ import { ResourceNotice } from '../components/ResourceNotice';
 import { AppTextField, EmptyState, PrimaryButton, ScreenHeader, ScreenScroll, SurfaceCard } from '../components/MobileUI';
 import { useToast } from '../context/ToastContext';
 import { useAppTheme, type AppColors } from '../theme/AppTheme';
+import { fonts } from '../theme/fonts';
 import type { UserSession } from '../types/telemetry';
 import type { NavigationTarget } from '../types/navigation';
 
@@ -168,8 +169,8 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   formHeading: { flexDirection: 'row', alignItems: 'center', marginBottom: 2 },
   formIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
   formHeadingCopy: { flex: 1, marginLeft: 10 },
-  formTitle: { color: colors.ink, fontSize: 14, fontWeight: '900' },
-  formSubtitle: { color: colors.muted, fontSize: 10.5, marginTop: 3 },
+  formTitle: { color: colors.ink, fontSize: 14, fontFamily: fonts.extrabold },
+  formSubtitle: { color: colors.muted, fontFamily: fonts.regular, fontSize: 10.5, marginTop: 3 },
   formAction: { alignItems: 'flex-end', marginTop: 3 },
   loader: { marginTop: 34 },
   list: { gap: 10 },
@@ -177,16 +178,16 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   routeHeading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   routeIcon: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
   routeCopy: { flex: 1, minWidth: 0 },
-  routeName: { color: colors.ink, fontSize: 13.5, fontWeight: '900' },
-  routeId: { color: colors.subtle, fontSize: 8.5, fontWeight: '900', letterSpacing: 0.8, marginTop: 3 },
+  routeName: { color: colors.ink, fontSize: 13.5, fontFamily: fonts.extrabold },
+  routeId: { color: colors.subtle, fontSize: 8.5, fontFamily: fonts.extrabold, letterSpacing: 0.8, marginTop: 3 },
   statusBadge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 5 },
-  statusText: { fontSize: 8.5, fontWeight: '900' },
+  statusText: { fontSize: 8.5, fontFamily: fonts.extrabold },
   path: { flexDirection: 'row', paddingTop: 13, borderTopWidth: 1, borderTopColor: colors.line },
   pathRail: { width: 22, alignItems: 'center', paddingVertical: 3 },
   originDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent },
   pathLine: { width: 2, flex: 1, minHeight: 27, backgroundColor: colors.lineStrong, marginVertical: 4 },
   destinationDot: { width: 9, height: 9, borderRadius: 3, backgroundColor: colors.danger },
   pathCopy: { flex: 1, gap: 15 },
-  pathLabel: { color: colors.subtle, fontSize: 8.5, fontWeight: '900', letterSpacing: 0.7 },
-  pathValue: { color: colors.ink, fontSize: 11.5, fontWeight: '800', marginTop: 3 },
+  pathLabel: { color: colors.subtle, fontSize: 8.5, fontFamily: fonts.extrabold, letterSpacing: 0.7 },
+  pathValue: { color: colors.ink, fontSize: 11.5, fontFamily: fonts.extrabold, marginTop: 3 },
 });
