@@ -62,7 +62,7 @@ interface GuestMessage {
   fechaLectura?: string;
 }
 
-const DEFAULT_CENTER: L.LatLngTuple = [14.8347, -91.5180];
+const DEFAULT_CENTER: L.LatLngTuple = [17.0656, -89.1522]; // Melchor de Mencos, Petén
 const sessionFlagKey = (token: string) => `eunice-guest-chat:${token}`;
 const readSessionFlag = (token: string) => { try { return localStorage.getItem(sessionFlagKey(token)) === '1'; } catch { return false; } };
 const writeSessionFlag = (token: string, active: boolean) => {

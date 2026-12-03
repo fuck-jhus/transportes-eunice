@@ -49,7 +49,7 @@ public class MapasController : ControllerBase
         CancellationToken cancellationToken)
     {
         var normalized = consulta.Trim();
-        var path = $"search?q={Uri.EscapeDataString(normalized)}&format=json&addressdetails=1&limit=10&countrycodes=gt";
+        var path = $"search?q={Uri.EscapeDataString(normalized)}&format=json&addressdetails=1&limit=10&countrycodes=gt,bz";
         return await ProxyJsonAsync("Nominatim", path, $"search:{normalized.ToLowerInvariant()}", TimeSpan.FromHours(6), cancellationToken);
     }
 
