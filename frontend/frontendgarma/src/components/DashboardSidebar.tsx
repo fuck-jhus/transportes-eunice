@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { BarChart3, Bus, ClipboardList, LogOut, MapPinned, MessageSquare, Moon, Navigation, Search, Sun, Users, type LucideIcon } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BarChart3, Bus, CircleHelp, ClipboardList, LogOut, MapPinned, MessageSquare, Moon, Navigation, Search, Sun, Users, type LucideIcon } from 'lucide-react';
 import type { DashboardTab, ManagedUser } from '../types/dashboard';
+import { OnboardingGuide } from './OnboardingGuide';
+import { hasSeenGuide, markGuideSeen } from './onboardingGuideSteps';
 
 interface DashboardSidebarProps {
   activeTab: DashboardTab;
@@ -44,6 +46,15 @@ export const DashboardSidebar = ({
   onLogout,
 }: DashboardSidebarProps) => {
   const dockRef = useRef<HTMLElement>(null);
+  const [guideRequested, setGuideRequested] = useState(false);
+  const [, setGuideSeenTick] = useState(0);
+  // La guía se abre sola la primera vez que cada persona entra con su rol.
+  const guideOpen = guideRequested || (Boolean(role) && !hasSeenGuide(role, userName));
+  const closeGuide = useCallback(() => {
+    markGuideSeen(role, userName);
+    setGuideRequested(false);
+    setGuideSeenTick(tick => tick + 1);
+  }, [role, userName]);
   const canDispatch = role === 'Administrador' || role === 'SuperAdministrador' || role === 'Supervisor';
   const canManageUsers = role === 'Administrador' || role === 'SuperAdministrador';
   const isActive = (tab: DashboardTab) => activeTab === tab || (tab === 'map' && activeTab === 'telemetry');
@@ -103,6 +114,9 @@ export const DashboardSidebar = ({
         )}
 
         <div className="mp-account">
+          <button type="button" className="mp-icon-button" onClick={() => setGuideRequested(true)} aria-label="Abrir la guía de inicio" title="Guía de inicio">
+            <CircleHelp size={17} />
+          </button>
           <button type="button" className="mp-icon-button" onClick={onToggleTheme}
             aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             title={isDark ? 'Modo claro' : 'Modo oscuro'}>
@@ -120,6 +134,9 @@ export const DashboardSidebar = ({
           </button>
         </div>
       </header>
+
+      {guideOpen && <OnboardingGuide role={role} userName={userName} onClose={closeGuide}
+        onOpenTab={tab => { onTabChange(tab); closeGuide(); }} />}
 
       <nav ref={dockRef} className="mp-dock" aria-label="Navegación principal">
         {items.filter(item => item.visible).map(({ tab, label, icon: Icon }) => (
