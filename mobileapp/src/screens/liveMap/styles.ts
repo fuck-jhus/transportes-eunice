@@ -2,7 +2,9 @@ import { Platform, StyleSheet } from 'react-native';
 import { fonts } from '../../theme/fonts';
 
 export const styles = StyleSheet.create({
-  pilotToolbar: { backgroundColor: '#161718', marginHorizontal: 12, marginTop: 4, marginBottom: 8, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 6, gap: 6, shadowColor: '#000000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.1, shadowRadius: 14, elevation: 4 },
+  pilotToolbar: { backgroundColor: '#161718', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12, gap: 8 },
+  pilotSheet: { flexGrow: 0, marginTop: -22, zIndex: 5, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: '#161718', shadowColor: '#000000', shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.12, shadowRadius: 16, elevation: 8 },
+  pilotSheetLight: { backgroundColor: '#ffffff' },
   pilotToolbarLight: { backgroundColor: '#ffffff' },
   pilotToolbarRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pilotToolbarCopy: { flex: 1, minWidth: 0 },
@@ -650,7 +652,7 @@ export const styles = StyleSheet.create({
   /* ⚡ Velocímetro Flotante Circular en Vivo (Ubicado abajo del botón de desactivar ubicación) */
   floatingSpeedometerContainer: {
     position: 'absolute',
-    bottom: 24,
+    bottom: 38,
     left: 20,
     zIndex: 990,
   },
@@ -920,7 +922,7 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
 
-  floatingGpsCenterBtn: { position: 'absolute', bottom: 24, right: 12, width: 52, height: 52, borderRadius: 16, backgroundColor: '#161718', justifyContent: 'center', alignItems: 'center', shadowColor: '#000000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 12, elevation: 6 },
+  floatingGpsCenterBtn: { position: 'absolute', bottom: 38, right: 12, width: 52, height: 52, borderRadius: 16, backgroundColor: '#161718', justifyContent: 'center', alignItems: 'center', shadowColor: '#000000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 12, elevation: 6 },
   floatingGpsCenterBtnLight: { backgroundColor: '#ffffff' },
   gpsCenterTargetOuter: {
     width: 22,

@@ -44,6 +44,7 @@ import { SavedPlacesModal } from './liveMap/SavedPlacesModal';
 import { StopNavigationModal } from './liveMap/StopNavigationModal';
 import { ArrivalModal } from './liveMap/ArrivalModal';
 import { FleetModal } from './liveMap/FleetModal';
+import { AdminMapOverlay } from './liveMap/AdminMapOverlay';
 import { PrivacyReminderModal } from './liveMap/PrivacyReminderModal';
 
 export interface LiveMapScreenProps {
@@ -132,7 +133,6 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
   // Estados para Administrador y SuperAdministrador
   const [showFleetModal, setShowFleetModal] = useState<boolean>(false);
   const [fleetSearchFilter, setFleetSearchFilter] = useState<string>('');
-  const [isAdminHeaderCollapsed, setIsAdminHeaderCollapsed] = useState<boolean>(false);
 
   // Referencias de control de navegación y cálculo dinámico de salida
   const mapCenterCoordsRef = useRef<{ lat: number; lng: number }>(DEFAULT_CENTER);
@@ -983,48 +983,12 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
   return (
     <View style={[styles.container, mapTheme === 'light' && styles.containerLight]}
       onLayout={event => setMapPanelHeight(event.nativeEvent.layout.height)}>
-        {/* 🧭 SEGMENTED TOGGLE SUPERIOR: EXCLUSIVO PARA ADMINISTRADOR / SUPERADMINISTRADOR */}
-        {!isPilot && (
-          <View style={styles.topSegmentedBarContainer}>
-            <View style={[styles.topSegmentedBar, mapTheme === 'light' && styles.topSegmentedBarLight]}>
-              <TouchableOpacity
-                style={[styles.segmentBtn, viewMode === 'map' && styles.segmentBtnActive]}
-                onPress={() => setViewMode('map')}
-                activeOpacity={0.8}
-              >
-                <Feather name="navigation" size={13} color={viewMode === 'map' ? '#ffffff' : (mapTheme === 'light' ? '#7d8184' : '#a3a7aa')} />
-                <Text style={[styles.segmentBtnText, mapTheme === 'light' && styles.segmentBtnTextLight, viewMode === 'map' && styles.segmentBtnTextActive]}>
-                  Mapa GPS
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.segmentBtn, viewMode === 'feed' && styles.segmentBtnActive]}
-                onPress={() => setViewMode('feed')}
-                activeOpacity={0.8}
-              >
-                <Feather name="radio" size={13} color={viewMode === 'feed' ? '#ffffff' : (mapTheme === 'light' ? '#7d8184' : '#a3a7aa')} />
-                <Text style={[styles.segmentBtnText, mapTheme === 'light' && styles.segmentBtnTextLight, viewMode === 'feed' && styles.segmentBtnTextActive]}>
-                  Feed Unidades
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* 🔽 Botón de Flechita para Ocultar / Mostrar el Panel del Mapa */}
-            {viewMode === 'map' && (
-              <TouchableOpacity
-                style={[styles.collapseArrowBtn, mapTheme === 'light' && styles.collapseArrowBtnLight, isAdminHeaderCollapsed && styles.collapseArrowBtnCollapsed]}
-                onPress={() => setIsAdminHeaderCollapsed(!isAdminHeaderCollapsed)}
-                activeOpacity={0.7}
-              >
-                <Feather
-                  name={isAdminHeaderCollapsed ? "chevron-down" : "chevron-up"}
-                  size={18}
-                  color={isAdminHeaderCollapsed ? "#ffffff" : "#ff4f00"}
-                />
-              </TouchableOpacity>
-            )}
-          </View>
+        {!isPilot && viewMode === 'feed' && (
+          <TouchableOpacity accessibilityRole="button" onPress={() => setViewMode('map')}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 16 }}>
+            <Feather name="arrow-left" size={18} color={colors.ink} />
+            <Text style={{ color: colors.ink, fontSize: 15, fontFamily: fonts.semibold }}>Volver al mapa</Text>
+          </TouchableOpacity>
         )}
 
         {!isPilot && viewMode === 'feed' ? (
@@ -1051,167 +1015,6 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
           />
         ) : (
           <>
-            {/* 1. CABECERA SUPERIOR CONDICIONAL SEGÚN ROL */}
-            {!isPilot ? (
-              /* 👑 VISTA DE SUPERVISIÓN: ADMINISTRADOR / SUPERADMINISTRADOR */
-              !isAdminHeaderCollapsed ? (
-                <View style={[styles.adminHeaderBar, mapTheme === 'light' && styles.adminHeaderBarLight]}>
-                  <View style={styles.adminHeaderTopRow}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.adminHeaderTitle, mapTheme === 'light' && styles.adminHeaderTitleLight]}>
-                        Mapa de Monitoreo en Vivo
-                      </Text>
-                      <Text style={styles.adminHeaderCoordsText}>
-                        GPS Activo: {userLocation ? `${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}` : `${DEFAULT_CENTER.lat.toFixed(4)}, ${DEFAULT_CENTER.lng.toFixed(4)}`}
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      style={styles.adminFleetBtn}
-                      onPress={() => setShowFleetModal(true)}
-                      activeOpacity={0.8}
-                    >
-                      <MaterialCommunityIcons name="bus" size={14} color="#ff4f00" style={{ marginRight: 4 }} />
-                      <Text style={styles.adminFleetBtnText} numberOfLines={2}>
-                        {realFleetBuses.length === 0 ? 'Sin ubicación reciente' : `${realFleetBuses.length} ${realFleetBuses.length === 1 ? 'unidad con señal' : 'unidades con señal'}`}
-                      </Text>
-                      <Feather name="chevron-down" size={12} color="#a3a7aa" style={{ marginLeft: 4 }} />
-                    </TouchableOpacity>
-                  </View>
-
-                  <View style={styles.adminHeaderActionsRow}>
-                    <TouchableOpacity
-                      style={[styles.adminActionPillBtn, mapTheme === 'light' && styles.adminActionPillBtnLight]}
-                      onPress={handleCenterOnUser}
-                    >
-                      <Feather name="crosshair" size={13} color="#0d0d0d" style={{ marginRight: 4 }} />
-                      <Text style={[styles.adminActionPillBtnText, mapTheme === 'light' && styles.adminActionPillBtnTextLight]}>Mi Ubicación GPS</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.adminActionPillBtn, mapTheme === 'light' && styles.adminActionPillBtnLight]}
-                      onPress={handleRecenterFleet}
-                    >
-                      <Feather name="maximize-2" size={13} color="#0d0d0d" style={{ marginRight: 4 }} />
-                      <Text style={[styles.adminActionPillBtnText, mapTheme === 'light' && styles.adminActionPillBtnTextLight]}>Centrar Flota</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.adminCollapseMiniBtn, mapTheme === 'light' && styles.adminCollapseMiniBtnLight]}
-                      onPress={() => setIsAdminHeaderCollapsed(true)}
-                      activeOpacity={0.7}
-                    >
-                      <Feather name="chevron-up" size={16} color={mapTheme === 'light' ? '#7d8184' : '#a3a7aa'} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              ) : null
-            ) : (
-              /* Pilot toolbar occupies real layout space; it never covers map controls. */
-              !isPinSelectMode && (
-                <ScrollView style={{ flexGrow: 0, maxHeight: Math.max(72, mapPanelHeight * .42) }} keyboardShouldPersistTaps="handled">
-                <View style={[styles.pilotToolbar, mapTheme === 'light' && styles.pilotToolbarLight]}>
-                  <View style={styles.pilotToolbarRow}>
-                    {selectedDestination ? (
-                      <View style={styles.pilotToolbarCopy}>
-                        <Text style={[styles.pilotToolbarTitle, mapTheme === 'light' && styles.pilotToolbarTitleLight]}>
-                          {isPrivacyMode ? 'GPS pausado · ruta conservada'
-                            : isCalculatingRoute ? 'Calculando ruta…'
-                            : currentLaneGuidance ? `En ${currentLaneGuidance.distanceMeters >= 1000
-                              ? (currentLaneGuidance.distanceMeters / 1000).toFixed(1) + ' km'
-                              : currentLaneGuidance.distanceMeters + ' m'}`
-                            : selectedDestination.name}
-                        </Text>
-                        <Text style={[styles.pilotToolbarSubtitle, mapTheme === 'light' && styles.pilotToolbarSubtitleLight]}>
-                          {isPrivacyMode ? 'Reanuda el GPS desde la barra superior.'
-                            : currentLaneGuidance?.instruction ?? (routeInfo
-                              ? `${routeInfo.distanceKm.toFixed(1)} km · ${formatDuration(routeInfo.durationMin)} estimados`
-                              : 'Espera una posición GPS para calcular el recorrido.')}
-                        </Text>
-                      </View>
-                    ) : (
-                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Buscar destino"
-                        style={styles.pilotSearchButton} onPress={() => setShowPlanModal(true)}>
-                        <Feather name="search" size={20} color="#0d0d0d" />
-                        <View style={styles.pilotToolbarCopy}>
-                          <Text style={[styles.pilotToolbarTitle, mapTheme === 'light' && styles.pilotToolbarTitleLight]}>Buscar destino</Text>
-                          <Text style={[styles.pilotToolbarSubtitle, mapTheme === 'light' && styles.pilotToolbarSubtitleLight]} numberOfLines={2}>{isPrivacyMode ? 'GPS pausado por privacidad' : originInputText}</Text>
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Opciones del mapa"
-                      accessibilityState={{ expanded: showMapOptions }} style={styles.pilotOptionsButton}
-                      onPress={() => setShowMapOptions(value => !value)}>
-                      <Feather name="more-horizontal" size={22} color={mapTheme === 'light' ? '#0d0d0d' : '#f2f3f3'} />
-                    </TouchableOpacity>
-                  </View>
-                  {!isTripActive && activeRoutesList.length > 1 && (
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pilotRouteChoices}>
-                      {activeRoutesList.map((route, index) => (
-                        <TouchableOpacity key={route.id} accessibilityRole="button"
-                          accessibilityState={{ selected: index === selectedRouteIdx }} style={styles.pilotTextButton}
-                          onPress={() => setSelectedRouteIdx(index)}>
-                          <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight, index === selectedRouteIdx && { textDecorationLine: 'underline' }]}>
-                            Ruta {index + 1} · {route.distKm.toFixed(1)} km · {formatDuration(route.durationMin)}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  )}
-                  {selectedDestination && (
-                    <View style={styles.pilotRouteActions}>
-                      {isTripActive ? (
-                        <>
-                          <Text style={[styles.pilotRemaining, mapTheme === 'light' && styles.pilotToolbarSubtitleLight]}>
-                            {routeInfo ? `${routeInfo.distanceKm.toFixed(1)} km · ${formatDuration(routeInfo.durationMin)} estimados` : selectedDestination.name}
-                          </Text>
-                          <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton} onPress={handlePressCancelTrip}>
-                            <Text style={[styles.pilotStopText, mapTheme === 'light' && styles.pilotStopTextLight]}>Detener</Text>
-                          </TouchableOpacity>
-                        </>
-                      ) : (
-                        <>
-                          {tracking?.assignedTrip && selectedRoute && <TouchableOpacity accessibilityRole="button"
-                            style={styles.pilotTextButton} onPress={openServerRouteModal}><Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Guardar</Text></TouchableOpacity>}
-                          <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton} onPress={clearRouteOnMap}>
-                            <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Cancelar</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !selectedRoute || isCalculatingRoute }}
-                            style={[styles.pilotStartButton, (!selectedRoute || isCalculatingRoute) && { opacity: .45 }]}
-                            disabled={!selectedRoute || isCalculatingRoute} onPress={handleStartTrip}>
-                            <Text style={styles.pilotStartText}>Iniciar</Text>
-                          </TouchableOpacity>
-                        </>
-                      )}
-                    </View>
-                  )}
-                  {navigation.state.error && (
-                    <View accessibilityRole="alert" style={styles.pilotErrorRow}>
-                      <Text style={[styles.pilotToolbarSubtitle, mapTheme === 'light' && styles.pilotToolbarSubtitleLight, { flex: 1 }]}>{navigation.state.error}</Text>
-                      <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton}
-                        disabled={isPrivacyMode || isCalculatingRoute}
-                        onPress={() => selectedDestination && void drawRouteOnMap(selectedDestination.lat, selectedDestination.lng, selectedDestination.name, userLocation ?? undefined, !isTripActive)}>
-                        <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Reintentar</Text>
-                      </TouchableOpacity>
-                    </View>
-                  )}
-                  {!isPrivacyMode && progress.offRouteCount >= 3 && (
-                    <Text accessibilityLiveRegion="polite" style={[styles.pilotWarningText, mapTheme === 'light' && styles.pilotWarningTextLight]}>
-                      {isCalculatingRoute ? 'Fuera de la ruta · recalculando…' : 'Fuera de la ruta · buscando un recorrido válido'}
-                    </Text>
-                  )}
-                  {showMapOptions && (
-                    <View style={styles.pilotRouteActions}>
-                      <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton} onPress={handleOpenWazeNavigation}>
-                        <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Abrir Waze</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton} onPress={() => { setShowPlanModal(true); setShowMapOptions(false); }}>
-                        <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Cambiar destino</Text>
-                      </TouchableOpacity>
-                    </View>
-                  )}
-                </View>
-                </ScrollView>
-              )
-            )}
-
             {/* 2. MAPA LEAFLET COMPARTIDO CON LA EXPERIENCIA WEB, SIN CLAVE NATIVA */}
             <View style={styles.mapCard}>
               <LeafletNativeMap
@@ -1268,6 +1071,18 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                   if (active) navigation.setCamera(region);
                 }}
               />
+
+              {!isPilot && !isPinSelectMode && (
+                <AdminMapOverlay
+                  buses={realFleetBuses}
+                  hideSheet={Boolean(selectedFloatingBus)}
+                  onSearch={() => setShowFleetModal(true)}
+                  onShowList={() => setViewMode('feed')}
+                  onCenterUser={handleCenterOnUser}
+                  onCenterFleet={handleRecenterFleet}
+                  onSelectBus={(bus) => { setSelectedFloatingBus(bus); handleFocusBus(bus); }}
+                />
+              )}
 
               {/* TARJETA FLOTANTE DETALLE RÁPIDO EXACTA A LA WEB APP */}
               {selectedFloatingBus && (
@@ -1357,7 +1172,7 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                     </View>
                   )}
 
-                  {(isPilot || isAdminHeaderCollapsed) && !isPinSelectMode && (
+                  {isPilot && !isPinSelectMode && (
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Centrar mapa en mi ubicación"
                       disabled={isPrivacyMode}
                       style={[styles.floatingGpsCenterBtn, mapTheme === 'light' && styles.floatingGpsCenterBtnLight,
@@ -1366,6 +1181,115 @@ export const LiveMapScreen: React.FC<LiveMapScreenProps> = ({
                     </TouchableOpacity>
                   )}
                 </View>
+
+                {/* Hoja inferior del piloto: ocupa su propio espacio bajo el mapa y nunca tapa los controles. */}
+                {isPilot && (
+              !isPinSelectMode && (
+                <ScrollView style={[styles.pilotSheet, mapTheme === 'light' && styles.pilotSheetLight, { maxHeight: Math.max(72, mapPanelHeight * .42) }]} keyboardShouldPersistTaps="handled">
+                <View style={[styles.pilotToolbar, mapTheme === 'light' && styles.pilotToolbarLight]}>
+                  <View style={styles.pilotToolbarRow}>
+                    {selectedDestination ? (
+                      <View style={styles.pilotToolbarCopy}>
+                        <Text style={[styles.pilotToolbarTitle, mapTheme === 'light' && styles.pilotToolbarTitleLight]}>
+                          {isPrivacyMode ? 'GPS pausado · ruta conservada'
+                            : isCalculatingRoute ? 'Calculando ruta…'
+                            : currentLaneGuidance ? `En ${currentLaneGuidance.distanceMeters >= 1000
+                              ? (currentLaneGuidance.distanceMeters / 1000).toFixed(1) + ' km'
+                              : currentLaneGuidance.distanceMeters + ' m'}`
+                            : selectedDestination.name}
+                        </Text>
+                        <Text style={[styles.pilotToolbarSubtitle, mapTheme === 'light' && styles.pilotToolbarSubtitleLight]}>
+                          {isPrivacyMode ? 'Reanuda el GPS desde la barra superior.'
+                            : currentLaneGuidance?.instruction ?? (routeInfo
+                              ? `${routeInfo.distanceKm.toFixed(1)} km · ${formatDuration(routeInfo.durationMin)} estimados`
+                              : 'Espera una posición GPS para calcular el recorrido.')}
+                        </Text>
+                      </View>
+                    ) : (
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Buscar destino"
+                        style={styles.pilotSearchButton} onPress={() => setShowPlanModal(true)}>
+                        <Feather name="search" size={20} color={mapTheme === 'light' ? '#0d0d0d' : '#f2f3f3'} />
+                        <View style={styles.pilotToolbarCopy}>
+                          <Text style={[styles.pilotToolbarTitle, mapTheme === 'light' && styles.pilotToolbarTitleLight]}>Buscar destino</Text>
+                          <Text style={[styles.pilotToolbarSubtitle, mapTheme === 'light' && styles.pilotToolbarSubtitleLight]} numberOfLines={2}>{isPrivacyMode ? 'GPS pausado por privacidad' : originInputText}</Text>
+                        </View>
+                      </TouchableOpacity>
+                    )}
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Opciones del mapa"
+                      accessibilityState={{ expanded: showMapOptions }} style={styles.pilotOptionsButton}
+                      onPress={() => setShowMapOptions(value => !value)}>
+                      <Feather name="more-horizontal" size={22} color={mapTheme === 'light' ? '#0d0d0d' : '#f2f3f3'} />
+                    </TouchableOpacity>
+                  </View>
+                  {!isTripActive && activeRoutesList.length > 1 && (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pilotRouteChoices}>
+                      {activeRoutesList.map((route, index) => (
+                        <TouchableOpacity key={route.id} accessibilityRole="button"
+                          accessibilityState={{ selected: index === selectedRouteIdx }} style={styles.pilotTextButton}
+                          onPress={() => setSelectedRouteIdx(index)}>
+                          <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight, index === selectedRouteIdx && { textDecorationLine: 'underline' }]}>
+                            Ruta {index + 1} · {route.distKm.toFixed(1)} km · {formatDuration(route.durationMin)}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  )}
+                  {selectedDestination && (
+                    <View style={styles.pilotRouteActions}>
+                      {isTripActive ? (
+                        <>
+                          <Text style={[styles.pilotRemaining, mapTheme === 'light' && styles.pilotToolbarSubtitleLight]}>
+                            {routeInfo ? `${routeInfo.distanceKm.toFixed(1)} km · ${formatDuration(routeInfo.durationMin)} estimados` : selectedDestination.name}
+                          </Text>
+                          <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton} onPress={handlePressCancelTrip}>
+                            <Text style={[styles.pilotStopText, mapTheme === 'light' && styles.pilotStopTextLight]}>Detener</Text>
+                          </TouchableOpacity>
+                        </>
+                      ) : (
+                        <>
+                          {tracking?.assignedTrip && selectedRoute && <TouchableOpacity accessibilityRole="button"
+                            style={styles.pilotTextButton} onPress={openServerRouteModal}><Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Guardar</Text></TouchableOpacity>}
+                          <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton} onPress={clearRouteOnMap}>
+                            <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Cancelar</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !selectedRoute || isCalculatingRoute }}
+                            style={[styles.pilotStartButton, (!selectedRoute || isCalculatingRoute) && { opacity: .45 }]}
+                            disabled={!selectedRoute || isCalculatingRoute} onPress={handleStartTrip}>
+                            <Text style={styles.pilotStartText}>Iniciar</Text>
+                          </TouchableOpacity>
+                        </>
+                      )}
+                    </View>
+                  )}
+                  {navigation.state.error && (
+                    <View accessibilityRole="alert" style={styles.pilotErrorRow}>
+                      <Text style={[styles.pilotToolbarSubtitle, mapTheme === 'light' && styles.pilotToolbarSubtitleLight, { flex: 1 }]}>{navigation.state.error}</Text>
+                      <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton}
+                        disabled={isPrivacyMode || isCalculatingRoute}
+                        onPress={() => selectedDestination && void drawRouteOnMap(selectedDestination.lat, selectedDestination.lng, selectedDestination.name, userLocation ?? undefined, !isTripActive)}>
+                        <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Reintentar</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                  {!isPrivacyMode && progress.offRouteCount >= 3 && (
+                    <Text accessibilityLiveRegion="polite" style={[styles.pilotWarningText, mapTheme === 'light' && styles.pilotWarningTextLight]}>
+                      {isCalculatingRoute ? 'Fuera de la ruta · recalculando…' : 'Fuera de la ruta · buscando un recorrido válido'}
+                    </Text>
+                  )}
+                  {showMapOptions && (
+                    <View style={styles.pilotRouteActions}>
+                      <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton} onPress={handleOpenWazeNavigation}>
+                        <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Abrir Waze</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity accessibilityRole="button" style={styles.pilotTextButton} onPress={() => { setShowPlanModal(true); setShowMapOptions(false); }}>
+                        <Text style={[styles.pilotActionText, mapTheme === 'light' && styles.pilotActionTextLight]}>Cambiar destino</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+                </ScrollView>
+              )
+                )}
 
                 {/* 3. BARRA INFERIOR DE CONFIRMACIÓN EN MODO 'FIJAR PIN EN EL MAPA' */}
                 {isPinSelectMode && (
