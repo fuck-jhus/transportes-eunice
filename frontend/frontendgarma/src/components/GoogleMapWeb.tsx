@@ -434,7 +434,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
     }
 
     uniqueBuses.forEach((bus) => {
-      const spdColor = bus.velocidadKmh > 80 ? '#B23A2E' : bus.velocidadKmh > 50 ? '#C98A0C' : '#1F5C46';
+      const spdColor = bus.velocidadKmh > 80 ? '#d92d20' : bus.velocidadKmh > 50 ? '#C98A0C' : '#0d0d0d';
       const isSelected = selectedBusPlaca === bus.placaAutobus;
       const existingMarker = busMarkersRef.current[bus.placaAutobus];
       const heading = existingMarker ? getMarkerHeading(existingMarker) : null;
@@ -450,43 +450,11 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
       const hasLiveRoute = Boolean(bus.isTripActive && hasValidCoordinates(bus.destinoLat, bus.destinoLng));
 
       const busHtml = `
-        <div style="
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          cursor: pointer;
-        ">
-          <div class="bus-pin-dot" style="
-            position: relative;
-            width: 36px;
-            height: 36px;
-            background: ${spdColor};
-            border: ${isSelected ? '3.5px solid #E8A317' : '2.5px solid #FFFDF8'};
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-          ">
-            <span class="bus-pin-heading" style="color: ${spdColor}; ${heading == null ? 'opacity: 0;' : ''} transform: rotate(${heading ?? 0}deg);"></span>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff">
-              <path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/>
-            </svg>
+        <div class="mp-pin${isSelected ? ' is-selected' : ''}" style="--pin-color: ${spdColor};">
+          <div class="bus-pin-dot">
+            <span class="bus-pin-heading" style="color: ${isSelected ? '#ff4f00' : spdColor}; ${heading == null ? 'opacity: 0;' : ''} transform: rotate(${heading ?? 0}deg);"></span>
           </div>
-          <div class="bus-pin-label" style="
-            background: #1E2A24;
-            color: #FFFDF8;
-            padding: 2px 7px;
-            border-radius: 8px;
-            font-size: 10px;
-            font-weight: 800;
-            margin-top: 3px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            white-space: nowrap;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-          ">
-            ${safePlate} • ${bus.velocidadKmh} km/h
-          </div>
+          <div class="bus-pin-label">${safePlate} • ${bus.velocidadKmh} km/h</div>
         </div>
       `;
 
@@ -498,17 +466,17 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
       });
 
       const popupHtml = `
-        <div class="fleet-map-popup" style="font-family: sans-serif; padding: 6px; color: #1E2A24; min-width: 240px;">
-          <h4 style="margin: 0 0 4px 0; font-size: 1rem; font-weight: 900; color: #1E2A24;">Autobús: ${safePlate}</h4>
-          <p style="margin: 3px 0; font-size: 0.85rem; color: #1F5C46; font-weight: 800;">Piloto: ${safePilot}</p>
-          <p style="margin: 3px 0; font-size: 0.85rem; color: #5B6660;">Ruta: <strong>${safeRoute}</strong></p>
+        <div class="fleet-map-popup" style="font-family: sans-serif; padding: 6px; color: #0d0d0d; min-width: 240px;">
+          <h4 style="margin: 0 0 4px 0; font-size: 1rem; font-weight: 900; color: #0d0d0d;">Autobús: ${safePlate}</h4>
+          <p style="margin: 3px 0; font-size: 0.85rem; color: #0d0d0d; font-weight: 800;">Piloto: ${safePilot}</p>
+          <p style="margin: 3px 0; font-size: 0.85rem; color: #6b6e70;">Ruta: <strong>${safeRoute}</strong></p>
           
           <div style="display: flex; justify-content: space-between; align-items: center; margin: 6px 0;">
             <span style="font-weight: 800; color: ${spdColor}; font-size: 0.85rem;">${bus.velocidadKmh} km/h</span>
             <button
               ${hasLiveRoute ? 'data-route-toggle="true"' : 'disabled'}
               style="
-                background: ${activeLiveRoutePlaca === bus.placaAutobus ? '#B23A2E' : (hasLiveRoute ? '#1F5C46' : '#5B6660')};
+                background: ${activeLiveRoutePlaca === bus.placaAutobus ? '#d92d20' : (hasLiveRoute ? '#0d0d0d' : '#6b6e70')};
                 color: #ffffff;
                 border: none;
                 border-radius: 8px;
@@ -525,7 +493,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
             </button>
           </div>
 
-          <div style="background: #F8F3EA; padding: 6px; border-radius: 8px; font-size: 0.75rem; margin: 6px 0;">
+          <div style="background: #f6f7f7; padding: 6px; border-radius: 8px; font-size: 0.75rem; margin: 6px 0;">
             ${(() => {
               const sensors = vehicleSensors(bus);
               return sensors
@@ -533,7 +501,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
                 : '<div>Sensores calibrando o no disponibles</div>';
             })()}
           </div>
-          <p style="margin: 4px 0 0 0; font-size: 0.75rem; color: #5B6660; font-family: monospace;">GPS: ${Number(bus.latitud).toFixed(5)}, ${Number(bus.longitud).toFixed(5)}</p>
+          <p style="margin: 4px 0 0 0; font-size: 0.75rem; color: #6b6e70; font-family: monospace;">GPS: ${Number(bus.latitud).toFixed(5)}, ${Number(bus.longitud).toFixed(5)}</p>
         </div>
       `;
 
@@ -715,7 +683,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
 
           // Fondo oscuro de la polilínea (Borde exterior)
           L.polyline(coords, {
-            color: '#163F31',
+            color: '#000000',
             weight: 10,
             opacity: 1,
             lineCap: 'round',
@@ -724,7 +692,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
 
           // Línea azul rey oficial (Núcleo)
           L.polyline(coords, {
-            color: '#E8A317',
+            color: '#ff4f00',
             weight: 6,
             opacity: 1,
             lineCap: 'round',
@@ -742,7 +710,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
               <div style="
                 width: 38px;
                 height: 38px;
-                background: #1F5C46;
+                background: #0d0d0d;
                 border: 2.5px solid #ffffff;
                 border-radius: 50%;
                 display: flex;
@@ -769,7 +737,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
                 align-items: center;
                 gap: 5px;
               ">
-                <span style="background: #1F5C46; color: #ffffff; padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 900;">UNIDAD</span>
+                <span style="background: #0d0d0d; color: #ffffff; padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 900;">UNIDAD</span>
                 <span title="${safeStartName}">${safeStartLabel} • ${currentSpd} km/h</span>
               </div>
             </div>
@@ -788,7 +756,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
               <div style="
                 width: 38px;
                 height: 38px;
-                background: #B23A2E;
+                background: #d92d20;
                 border: 2.5px solid #ffffff;
                 border-radius: 50%;
                 display: flex;
@@ -815,7 +783,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
                 align-items: center;
                 gap: 5px;
               ">
-                <span style="background: #B23A2E; color: #ffffff; padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 900;">LLEGADA</span>
+                <span style="background: #d92d20; color: #ffffff; padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 900;">LLEGADA</span>
                 <span>${safeDestinationName} • ${distKm} km (${durMin} min)</span>
               </div>
             </div>
@@ -975,7 +943,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
     routes.forEach((r, idx) => {
       if (idx !== selectedIdx) {
         const altBg = L.polyline(r.coords, {
-          color: '#5B6660',
+          color: '#6b6e70',
           weight: 8.5,
           opacity: 0.85,
           lineCap: 'round',
@@ -983,7 +951,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
         }).addTo(routeLayerGroup);
 
         const altFg = L.polyline(r.coords, {
-          color: '#DDD3C0',
+          color: '#d3d6d8',
           weight: 4.8,
           opacity: 0.65,
           lineCap: 'round',
@@ -1027,7 +995,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
     const main = routes[selectedIdx];
     if (main) {
       L.polyline(main.coords, {
-        color: '#163F31',
+        color: '#000000',
         weight: 10.5,
         opacity: 1,
         lineCap: 'round',
@@ -1035,7 +1003,7 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
       }).addTo(routeLayerGroup);
 
       L.polyline(main.coords, {
-        color: '#E8A317',
+        color: '#ff4f00',
         weight: 7,
         opacity: 1,
         lineCap: 'round',
@@ -1046,13 +1014,13 @@ export const GoogleMapWeb: React.FC<GoogleMapWebProps> = ({
         const midPoint = main.coords[Math.floor(main.coords.length * 0.5)];
         const mainBubbleHtml = `
           <div style="
-            background: #1F5C46;
+            background: #0d0d0d;
             color: #ffffff;
             padding: 6px 12px;
             border-radius: 12px;
             font-size: 12px;
             font-weight: 800;
-            border: 1.5px solid #E8A317;
+            border: 1.5px solid #ff4f00;
             box-shadow: 0 4px 14px rgba(0,0,0,0.45);
             white-space: nowrap;
           ">${formatDuration(main.durationMin)}</div>

@@ -1,6 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { BarChart3, Bus, ClipboardList, LogOut, MapPinned, MessageSquare, Moon, Navigation, Sun, Users } from 'lucide-react';
-import { getDashboardStyles } from '../styles/dashboardStyles';
+import { useCallback, useEffect, useRef } from 'react';
+import { BarChart3, Bus, ClipboardList, LogOut, MapPinned, MessageSquare, Moon, Navigation, Search, Sun, Users, type LucideIcon } from 'lucide-react';
 import type { DashboardTab, ManagedUser } from '../types/dashboard';
 
 interface DashboardSidebarProps {
@@ -13,6 +12,28 @@ interface DashboardSidebarProps {
   onLogout: () => void;
 }
 
+interface DockItem {
+  tab: DashboardTab;
+  label: string;
+  icon: LucideIcon;
+  visible: boolean;
+}
+
+const focusFleetSearch = () => {
+  // El buscador vive en la lista de la flota; esperamos a que el mapa se pinte.
+  let tries = 0;
+  const tick = () => {
+    const input = document.querySelector<HTMLInputElement>('.ops-search input');
+    if (input) { input.focus(); input.select(); return; }
+    if (++tries < 20) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+
+/**
+ * Navegación «Mapa primero»: una barra superior flotante (marca, buscador y cuenta)
+ * y un dock abajo con las secciones. El mapa ocupa el resto de la pantalla.
+ */
 export const DashboardSidebar = ({
   activeTab,
   isDark,
@@ -22,97 +43,98 @@ export const DashboardSidebar = ({
   onToggleTheme,
   onLogout,
 }: DashboardSidebarProps) => {
-  const styles = getDashboardStyles(isDark);
-  const navRef = useRef<HTMLElement>(null);
+  const dockRef = useRef<HTMLElement>(null);
   const canDispatch = role === 'Administrador' || role === 'SuperAdministrador' || role === 'Supervisor';
   const canManageUsers = role === 'Administrador' || role === 'SuperAdministrador';
-  const navStyle = (tab: DashboardTab) => activeTab === tab ? styles.sidebarNavActiveStyle : styles.sidebarNavInactiveStyle;
+  const isActive = (tab: DashboardTab) => activeTab === tab || (tab === 'map' && activeTab === 'telemetry');
+
+  const items: DockItem[] = [
+    { tab: 'map', label: 'Mapa', icon: Navigation, visible: true },
+    { tab: 'alerts', label: 'Alertas', icon: BarChart3, visible: canDispatch },
+    { tab: 'activity', label: 'Viajes', icon: ClipboardList, visible: true },
+    { tab: 'buses', label: 'Flota', icon: Bus, visible: canDispatch },
+    { tab: 'routes', label: 'Rutas', icon: MapPinned, visible: canDispatch },
+    { tab: 'users', label: 'Personal', icon: Users, visible: canManageUsers },
+    { tab: 'chat', label: 'Chat', icon: MessageSquare, visible: true },
+  ];
+
+  const openSearch = useCallback(() => {
+    onTabChange('map');
+    focusFleetSearch();
+  }, [onTabChange]);
 
   useEffect(() => {
-    const activeItem = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!activeItem) return;
-    activeItem.scrollIntoView({
+    if (!canDispatch) return;
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        openSearch();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [canDispatch, openSearch]);
+
+  useEffect(() => {
+    const activeItem = dockRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    activeItem?.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'nearest',
       inline: 'center',
     });
   }, [activeTab]);
 
+  const initial = userName?.trim().charAt(0).toUpperCase() || 'U';
+
   return (
-    <aside className="app-sidebar" style={styles.sidebarContainerStyle}>
-      <div>
-        <div className="sidebar-brand" style={styles.sidebarBrandStyle}>
-          <div style={styles.sidebarLogoBadgeStyle}><Bus size={22} strokeWidth={2.2} /></div>
-          <div>
-            <div style={styles.sidebarBrandTitleStyle}>Eunice</div>
-            <div style={styles.sidebarBrandSubtitleStyle}>Transportes y Agencia de Viajes</div>
+    <>
+      <header className="mp-topbar">
+        <div className="mp-brand" aria-label="Transportes Eunice">
+          <span className="mp-brand-mark" aria-hidden="true"><Bus size={18} strokeWidth={2.2} /></span>
+          <span className="mp-brand-name">Eunice</span>
+        </div>
+
+        {canDispatch && (
+          <button type="button" className="mp-search" onClick={openSearch} aria-label="Buscar unidad, piloto o ruta (Ctrl K)">
+            <Search size={16} aria-hidden="true" />
+            <span>Buscar unidad, piloto o ruta</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+        )}
+
+        <div className="mp-account">
+          <button type="button" className="mp-icon-button" onClick={onToggleTheme}
+            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            title={isDark ? 'Modo claro' : 'Modo oscuro'}>
+            {isDark ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+          <div className="mp-user" title={userName}>
+            <span className="mp-avatar" aria-hidden="true">{initial}</span>
+            <span className="mp-user-copy">
+              <strong>{userName || 'Usuario'}</strong>
+              <span>{role}</span>
+            </span>
           </div>
+          <button type="button" className="mp-icon-button" onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
+            <LogOut size={17} />
+          </button>
         </div>
+      </header>
 
-        <nav ref={navRef} className="sidebar-nav" style={styles.sidebarNavListStyle} aria-label="Navegación principal">
-          <button type="button" aria-label="Mapa en vivo" onClick={() => onTabChange('map')} data-active={activeTab === 'map' || activeTab === 'telemetry'}
-            aria-current={(activeTab === 'map' || activeTab === 'telemetry') ? 'page' : undefined}
-            style={(activeTab === 'map' || activeTab === 'telemetry') ? styles.sidebarNavActiveStyle : styles.sidebarNavInactiveStyle}>
-            <Navigation size={18} /><span>Mapa en vivo</span>
+      <nav ref={dockRef} className="mp-dock" aria-label="Navegación principal">
+        {items.filter(item => item.visible).map(({ tab, label, icon: Icon }) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => onTabChange(tab)}
+            data-active={isActive(tab)}
+            aria-current={isActive(tab) ? 'page' : undefined}
+          >
+            <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
+            <span>{label}</span>
           </button>
-
-          {canDispatch && (
-            <button type="button" aria-label="Alertas" onClick={() => onTabChange('alerts')} data-active={activeTab === 'alerts'}
-              aria-current={activeTab === 'alerts' ? 'page' : undefined} style={navStyle('alerts')}>
-              <BarChart3 size={18} /><span>Alertas</span>
-            </button>
-          )}
-
-          <button type="button" aria-label="Viajes" onClick={() => onTabChange('activity')} data-active={activeTab === 'activity'}
-            aria-current={activeTab === 'activity' ? 'page' : undefined} style={navStyle('activity')}>
-            <ClipboardList size={18} /><span>Viajes</span>
-          </button>
-
-          {canDispatch && (
-            <button type="button" aria-label="Autobuses" onClick={() => onTabChange('buses')} data-active={activeTab === 'buses'}
-              aria-current={activeTab === 'buses' ? 'page' : undefined} style={navStyle('buses')}>
-              <Bus size={18} /><span>Autobuses</span>
-            </button>
-          )}
-
-          {canDispatch && (
-            <button type="button" aria-label="Rutas" onClick={() => onTabChange('routes')} data-active={activeTab === 'routes'}
-              aria-current={activeTab === 'routes' ? 'page' : undefined} style={navStyle('routes')}>
-              <MapPinned size={18} /><span>Rutas</span>
-            </button>
-          )}
-
-          {canManageUsers && (
-            <button type="button" aria-label="Personal" onClick={() => onTabChange('users')} data-active={activeTab === 'users'}
-              aria-current={activeTab === 'users' ? 'page' : undefined} style={navStyle('users')}>
-              <Users size={18} /><span>Personal</span>
-            </button>
-          )}
-
-          <button type="button" aria-label="Chat" onClick={() => onTabChange('chat')} data-active={activeTab === 'chat'}
-            aria-current={activeTab === 'chat' ? 'page' : undefined} style={navStyle('chat')}>
-            <MessageSquare size={18} /><span>Chat</span>
-          </button>
-        </nav>
-      </div>
-
-      <div className="sidebar-actions">
-        <button type="button" className="topbar-icon-button" onClick={onToggleTheme}
-          aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          title={isDark ? 'Modo claro' : 'Modo oscuro'}>
-          {isDark ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
-        <div className="topbar-user" title={userName}>
-          <span className="topbar-user-avatar" aria-hidden="true">{userName?.trim().charAt(0).toUpperCase() || 'U'}</span>
-          <span className="topbar-user-copy">
-            <strong>{userName || 'Usuario'}</strong>
-            <span>{role}</span>
-          </span>
-        </div>
-        <button type="button" className="topbar-icon-button" onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
-          <LogOut size={18} />
-        </button>
-      </div>
-    </aside>
+        ))}
+      </nav>
+    </>
   );
 };

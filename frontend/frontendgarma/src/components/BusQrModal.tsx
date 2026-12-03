@@ -21,7 +21,7 @@ export function BusQrModal({ idAutobus, placa, onClose }: { idAutobus: number; p
         ? await api.post<BusQr>(`/autobuses/${idAutobus}/qr/rotar`)
         : await api.get<BusQr>(`/autobuses/${idAutobus}/qr`);
       const link = `${window.location.origin}/bus/${response.data.codigo}`;
-      setImage(await QRCode.toDataURL(link, { width: 640, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#1e2a24', light: '#ffffff' } }));
+      setImage(await QRCode.toDataURL(link, { width: 640, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0d0d0d', light: '#ffffff' } }));
       setQr(response.data);
     } catch (requestError: unknown) {
       const apiMessage = isAxiosError<{ mensaje?: string }>(requestError) ? requestError.response?.data?.mensaje : undefined;

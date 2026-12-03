@@ -1,0 +1,630 @@
+/*
+ * Dirección C «Mapa primero».
+ * Se carga después de index.css: define la barra superior flotante, el dock de navegación,
+ * el mapa a pantalla completa con la lista de la flota como hoja y los marcadores de bus.
+ * Paleta en index.css (:root y .dark-theme): blanco, negro y un solo acento naranja (--highlight).
+ */
+
+:root {
+  --mp-dock-h: 68px;
+  --mp-gap: 16px;
+  --mp-top-h: 48px;
+  --mp-glass: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+/* ---------- Base tipográfica ---------- */
+.mp-shell {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+
+.mp-shell h1,
+.mp-shell h2,
+.mp-shell h3 {
+  letter-spacing: -0.03em;
+}
+
+.mp-shell .ops-speed,
+.mp-shell .ops-sync,
+.mp-shell .ops-focus-speed strong,
+.mp-shell kbd,
+.mp-shell .bus-pin-label,
+.mp-shell .ops-unit-top strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-shell.app-shell {
+  background: var(--canvas) !important;
+}
+
+/* ---------- Barra superior ---------- */
+.mp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--mp-gap) clamp(16px, 3vw, 40px);
+  background: var(--canvas);
+}
+
+.mp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--mp-top-h);
+  padding: 0 16px 0 6px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  flex: none;
+}
+
+.mp-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: var(--highlight);
+}
+
+.mp-brand-name {
+  font-weight: 750;
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.mp-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(420px, 100%);
+  height: var(--mp-top-h);
+  padding: 0 10px 0 16px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--muted);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 160ms ease, color 160ms ease;
+}
+
+.mp-search span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-search:hover {
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+
+.mp-search kbd {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: 0.7rem;
+}
+
+.mp-account {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--mp-top-h);
+  padding: 0 6px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  flex: none;
+}
+
+.mp-icon-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+.mp-icon-button:hover {
+  background: var(--surface-soft);
+}
+
+.mp-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 6px;
+  min-width: 0;
+}
+
+.mp-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.mp-user-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.mp-user-copy strong {
+  font-size: 0.84rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.mp-user-copy span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* ---------- Dock de navegación ---------- */
+.mp-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--mp-gap) + env(safe-area-inset-bottom, 0px));
+  z-index: 960;
+  display: flex;
+  gap: 4px;
+  max-width: calc(100vw - 2 * var(--mp-gap));
+  padding: 7px;
+  transform: translateX(-50%);
+  border-radius: 20px;
+  background: #0d0d0d;
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.55);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dark-theme .mp-dock {
+  background: #1a1b1c;
+  box-shadow: 0 0 0 1px #2a2c2e, 0 18px 40px -14px rgba(0, 0, 0, 0.8);
+}
+
+.mp-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.mp-dock button {
+  position: relative;
+  flex: none;
+  width: 74px;
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 14px;
+  color: #9a9ea1;
+  background: transparent;
+  font-size: 0.7rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.mp-dock button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mp-dock button[data-active="true"] {
+  color: #ffffff;
+  background: #2a2a2a;
+}
+
+.mp-dock button[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--highlight);
+}
+
+.mp-dock button:focus-visible,
+.mp-search:focus-visible,
+.mp-icon-button:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+/* Contenido de las secciones (no mapa): deja sitio al dock. */
+.mp-shell .main-content {
+  max-width: 1480px;
+  padding: 8px clamp(16px, 3vw, 40px) calc(var(--mp-dock-h) + 56px) !important;
+  min-height: calc(100dvh - 80px);
+}
+
+/* Tarjetas y botones generales: esquinas amplias, sin bordes duros. */
+.mp-shell .main-content button {
+  border-radius: 12px;
+}
+
+/* ---------- Mapa a pantalla completa (escritorio) ---------- */
+@media (min-width: 901px) {
+  .mp-shell.is-map .mp-topbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    padding: var(--mp-gap);
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .mp-shell.is-map .mp-topbar > * {
+    pointer-events: auto;
+  }
+
+  .mp-shell.is-map .main-content {
+    max-width: none;
+    padding: 0 !important;
+    min-height: 0;
+  }
+
+  .mp-shell.is-map .ops-live {
+    position: fixed;
+    inset: 0;
+    display: block;
+    height: auto;
+    min-height: 0;
+    animation: none;
+  }
+
+  .mp-shell.is-map .ops-map {
+    position: absolute;
+    inset: 0;
+  }
+
+  .mp-shell.is-map .ops-map > .map-surface,
+  .mp-shell.is-map .ops-live.is-pilot .ops-map .map-canvas-shell {
+    border-radius: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* La lista de la flota es una hoja flotante a la izquierda. */
+  .mp-shell.is-map .ops-rail {
+    position: absolute;
+    z-index: 600;
+    top: calc(var(--mp-top-h) + 2 * var(--mp-gap));
+    left: var(--mp-gap);
+    bottom: calc(var(--mp-dock-h) + 2 * var(--mp-gap) + 8px);
+    width: 360px;
+    padding: 18px;
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* La búsqueda ya está arriba; aquí queda como filtro de la lista. */
+  .mp-shell.is-map .ops-map > .map-surface > .map-toolbar {
+    top: calc(var(--mp-top-h) + 2 * var(--mp-gap));
+    left: calc(360px + 2 * var(--mp-gap));
+    right: var(--mp-gap);
+  }
+
+  .mp-shell.is-map .ops-live.is-pilot .ops-map > .map-surface > .map-toolbar {
+    left: var(--mp-gap);
+  }
+
+  .mp-shell.is-map .ops-focus {
+    left: calc(360px + 2 * var(--mp-gap));
+    bottom: calc(var(--mp-dock-h) + 2 * var(--mp-gap) + 8px);
+    max-width: min(560px, calc(100% - 360px - 4 * var(--mp-gap)));
+  }
+
+  .mp-shell.is-map .leaflet-control-container .leaflet-bottom.leaflet-right {
+    margin-bottom: 4px;
+  }
+
+  .mp-shell.is-map .leaflet-top.leaflet-left {
+    top: calc(var(--mp-top-h) + 2 * var(--mp-gap) + 56px);
+    left: calc(360px + var(--mp-gap));
+  }
+}
+
+/* ---------- Lista de la flota ---------- */
+.mp-shell .ops-rail-head h1 {
+  font-size: 1.45rem;
+  font-weight: 750;
+}
+
+.mp-shell .ops-chip {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.mp-shell .ops-search {
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+
+.mp-shell .ops-search:focus-within {
+  border-color: var(--highlight);
+  box-shadow: 0 0 0 3px var(--highlight-soft);
+}
+
+.mp-shell .ops-segment {
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+
+.mp-shell .ops-segment button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.mp-shell .ops-segment button[aria-pressed="true"] span {
+  color: inherit;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.mp-shell .ops-list {
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0 0 4px;
+}
+
+.mp-shell .ops-unit {
+  padding: 12px 12px 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mp-shell .ops-unit::before {
+  top: 50%;
+  bottom: auto;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--success);
+}
+
+.mp-shell .ops-unit:hover {
+  background: var(--surface-soft);
+}
+
+.mp-shell .ops-unit[aria-pressed="true"] {
+  background: var(--highlight-soft);
+  box-shadow: inset 0 0 0 1.5px var(--highlight);
+}
+
+.mp-shell .ops-unit-top strong {
+  font-size: 0.92rem;
+  letter-spacing: 0;
+}
+
+.mp-shell .ops-speed {
+  border-radius: 999px;
+  font-size: 0.74rem;
+}
+
+/* ---------- Tarjeta de la unidad elegida ---------- */
+.mp-shell .ops-focus {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+}
+
+.mp-shell .ops-focus-id strong {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+
+.mp-shell .ops-focus-speed strong {
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.mp-shell .ops-button {
+  border-radius: 14px;
+  color: var(--on-highlight);
+  background: var(--highlight);
+  font-weight: 650;
+}
+
+.mp-shell .ops-button.is-secondary {
+  color: var(--ink);
+  background: var(--surface-soft);
+}
+
+/* ---------- Herramientas del mapa ---------- */
+.mp-shell .map-toolbar-status > *,
+.mp-shell .map-toolbar-actions > button {
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.mp-shell .map-toolbar-actions > button:first-child {
+  color: var(--on-accent) !important;
+  background: var(--accent) !important;
+}
+
+/* Mapa base en grises para que la ruta naranja y las unidades resalten. */
+.mp-shell .leaflet-tile-pane {
+  filter: grayscale(1) contrast(0.92) brightness(1.06);
+}
+
+.dark-theme .mp-shell .leaflet-tile-pane,
+.mp-shell.dark-theme .leaflet-tile-pane,
+body.dark-theme .mp-shell .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) contrast(0.85) brightness(0.82);
+}
+
+/* ---------- Marcadores de bus ---------- */
+.mp-pin {
+  position: relative;
+  width: 120px;
+  height: 56px;
+  cursor: pointer;
+}
+
+.mp-pin .bus-pin-dot {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--pin-color, #0d0d0d);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.mp-pin.is-selected .bus-pin-dot {
+  width: 22px;
+  height: 22px;
+  background: #ff4f00;
+  box-shadow: 0 0 0 6px rgba(255, 79, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.mp-pin .bus-pin-label {
+  position: absolute;
+  left: 50%;
+  top: 42px;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: #0d0d0d;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.5);
+}
+
+.mp-pin.is-selected .bus-pin-label {
+  background: #ff4f00;
+}
+
+/* ---------- Teléfono y tableta ---------- */
+@media (max-width: 900px) {
+  :root {
+    --mp-gap: 10px;
+    --mp-top-h: 44px;
+  }
+
+  .mp-topbar {
+    padding: 10px 12px;
+  }
+
+  .mp-search {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mp-search kbd,
+  .mp-user-copy,
+  .mp-brand-name {
+    display: none;
+  }
+
+  .mp-brand {
+    padding: 0 4px;
+  }
+
+  .mp-dock {
+    left: 10px;
+    right: 10px;
+    transform: none;
+    max-width: none;
+    justify-content: space-between;
+  }
+
+  .mp-dock {
+    gap: 0;
+    padding: 5px;
+  }
+
+  .mp-dock button {
+    flex: 1 1 0;
+    min-width: 46px;
+    width: auto;
+    height: 50px;
+    font-size: 0.62rem;
+  }
+
+  .mp-shell .ops-map > .map-surface > .map-toolbar .map-unavailable-badge,
+  .mp-shell .ops-map > .map-surface > .map-toolbar .map-toolbar-status > :not(:first-child) {
+    display: none !important;
+  }
+}
+
+/* Estado de cada unidad en la lista: punto de color. */
+.mp-shell .ops-unit[data-state="warn"]::before { background: #c98a0c; }
+.mp-shell .ops-unit[data-state="alert"]::before { background: var(--danger); }
+.mp-shell .ops-unit[data-state="off"]::before { background: var(--line-strong); }
+
+/* Tablero de autobuses: tarjetas con espacio para sus tres acciones. */
+.mp-shell .bus-board {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.mp-shell .bus-tile {
+  border-radius: 20px;
+}
+
+.mp-shell .screen-head h1 {
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  font-weight: 760;
+  letter-spacing: -0.04em;
+}
+
+/* Chat: ocupa la pantalla entre la barra superior y el dock. */
+@media (min-width: 901px) {
+  .mp-shell .main-content:has(> .chat-view) {
+    padding-bottom: calc(var(--mp-dock-h) + 2 * var(--mp-gap) + 12px) !important;
+  }
+
+  .mp-shell .chat-view {
+    height: calc(100dvh - var(--mp-top-h) - 2 * var(--mp-gap) - 8px - var(--mp-dock-h) - 2 * var(--mp-gap) - 12px);
+  }
+}

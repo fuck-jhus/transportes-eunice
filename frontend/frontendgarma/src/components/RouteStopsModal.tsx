@@ -60,7 +60,7 @@ export function RouteStopsModal({ route, onClose, onSaved }: { route: RouteInfo;
     const layer = layerRef.current;
     if (!map || !layer) return;
     layer.clearLayers();
-    if (stops.length > 1) L.polyline(stops.map((x) => [x.latitud, x.longitud] as L.LatLngTuple), { color: '#1f5c46', weight: 3, dashArray: '6 8' }).addTo(layer);
+    if (stops.length > 1) L.polyline(stops.map((x) => [x.latitud, x.longitud] as L.LatLngTuple), { color: '#0d0d0d', weight: 3, dashArray: '6 8' }).addTo(layer);
     stops.forEach((stop, index) => {
       const marker = L.marker([stop.latitud, stop.longitud], { icon: stopIcon(index), draggable: true, title: stop.nombre }).addTo(layer);
       marker.on('dragend', () => {

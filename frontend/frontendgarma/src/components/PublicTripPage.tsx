@@ -258,12 +258,12 @@ export const PublicTripPage = ({ token }: { token: string }) => {
     const bounds: L.LatLngTuple[] = [];
     const history = (trip.recorrido || []).map((point) => [Number(point.latitud), Number(point.longitud)] as L.LatLngTuple);
     if (history.length > 1) {
-      L.polyline(history, { color: '#1f5c46', weight: 5, opacity: 0.8, lineCap: 'round' }).addTo(layers);
+      L.polyline(history, { color: '#0d0d0d', weight: 5, opacity: 0.8, lineCap: 'round' }).addTo(layers);
       bounds.push(...history);
     }
     if (route?.coordenadas?.length) {
       const remaining = route.coordenadas.map(([lat, lng]) => [Number(lat), Number(lng)] as L.LatLngTuple);
-      L.polyline(remaining, { color: '#e8a317', weight: 5, opacity: 0.9, dashArray: '9 10', lineCap: 'round' }).addTo(layers);
+      L.polyline(remaining, { color: '#ff4f00', weight: 5, opacity: 0.9, dashArray: '9 10', lineCap: 'round' }).addTo(layers);
       bounds.push(...remaining);
     }
     if (trip.posicionActual) {
@@ -290,7 +290,7 @@ export const PublicTripPage = ({ token }: { token: string }) => {
     });
     if (trip.destinoLatitud && trip.destinoLongitud) {
       const destination: L.LatLngTuple = [Number(trip.destinoLatitud), Number(trip.destinoLongitud)];
-      L.circleMarker(destination, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#1f5c46', fillOpacity: 1 }).addTo(layers)
+      L.circleMarker(destination, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#0d0d0d', fillOpacity: 1 }).addTo(layers)
         .bindTooltip(trip.destinoNombre || trip.destino, { direction: 'top' });
       bounds.push(destination);
     }
