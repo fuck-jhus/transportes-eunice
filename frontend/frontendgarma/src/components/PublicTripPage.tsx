@@ -376,50 +376,64 @@ export const PublicTripPage = ({ token }: { token: string }) => {
     return <main className={`public-trip-page ${isDark ? 'dark-theme' : ''}`}><section className="public-trip-error"><ShieldCheck size={34} /><h1>Enlace no disponible</h1><p>{error}</p></section></main>;
   }
 
+  // La hora de llegada va grande; «a. m.» o «p. m.» va aparte y más pequeño.
+  const arrivalParts = route && !tripFinished
+    ? new Intl.DateTimeFormat('es-GT', { hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(clock + route.duracionMinutos * 60_000))
+    : undefined;
+  const arrivalClock = arrivalParts?.filter(part => part.type !== 'dayPeriod').map(part => part.value).join('').trim();
+  const arrivalPeriod = arrivalParts?.find(part => part.type === 'dayPeriod')?.value;
+
   return (
-    <main className={`public-trip-page ${isDark ? 'dark-theme' : ''}`}>
+    <main className={`public-trip-page pt-map-first ${isDark ? 'dark-theme' : ''}`}>
+      <section className="public-map-card">
+        <div ref={mapElementRef} className={`public-trip-map ${isDark ? 'map-dark' : ''}`} />
+        {(!trip.ubicacionDisponible || trip.modoPrivacidad) && (
+          <div className="public-map-notice"><RefreshCw size={18} /><span>{trip.estadoViaje !== 'En Curso' ? 'El viaje terminó y la ubicación ya no se comparte.' : trip.modoPrivacidad ? 'El conductor pausó temporalmente la ubicación.' : 'Esperando la primera señal GPS del viaje.'}</span></div>
+        )}
+      </section>
+
       <header className="public-trip-header">
-        <div className="public-trip-brand"><span><BusFront size={22} /></span><div><strong>Eunice</strong><small>Seguimiento de viaje</small></div></div>
-        <div className={`public-trip-status ${statusClass}`}><span />{statusLabel}</div>
+        <div className="public-trip-brand"><span><BusFront size={20} /></span><div><strong>Eunice · {trip.unidad}</strong><small className={`public-trip-status ${statusClass}`}><span />{statusLabel}</small></div></div>
         <button className="public-icon-button" type="button" onClick={() => setIsDark((value) => !value)} aria-label="Cambiar tema">
           {isDark ? <Sun size={19} /> : <Moon size={19} />}
         </button>
       </header>
 
-      <section className="public-trip-summary">
-        <div className="public-trip-route-copy"><span className="public-eyebrow">VIAJE COMPARTIDO</span><h1>{trip.nombreRuta}</h1><p>{trip.origen} <Navigation size={14} /> {trip.destino}</p></div>
-        <div className="public-trip-metrics">
-          <div><BusFront size={17} /><span><small>Unidad</small><strong>{trip.unidad}</strong></span></div>
-          <div><Clock3 size={17} /><span><small>Última señal</small><strong>{lastUpdate}</strong></span></div>
-          {nextStop
-            ? <div className="is-next-stop"><MapPin size={17} /><span><small>Próxima parada</small><strong>{nextStop.nombre}{nextStop.minutos != null ? ` · ${nextStop.minutos} min` : ''}</strong></span></div>
-            : <div><MapPin size={17} /><span><small>Restante</small><strong>{route ? `${route.distanciaKm} km` : trip.destinoLatitud && trip.destinoLongitud ? 'Calculando' : 'Por definir'}</strong></span></div>}
-        </div>
-      </section>
-
-      <div className="public-trip-workspace">
-        <section className="public-map-card">
-          <div ref={mapElementRef} className={`public-trip-map ${isDark ? 'map-dark' : ''}`} />
-          {(!trip.ubicacionDisponible || trip.modoPrivacidad) && (
-            <div className="public-map-notice"><RefreshCw size={18} /><span>{trip.estadoViaje !== 'En Curso' ? 'El viaje terminó y la ubicación ya no se comparte.' : trip.modoPrivacidad ? 'El conductor pausó temporalmente la ubicación.' : 'Esperando la primera señal GPS del viaje.'}</span></div>
-          )}
-          {route && <div className="public-route-eta"><Navigation size={16} /><div><small>Llegada a {trip.destinoNombre || trip.destino}</small><strong>{route.duracionMinutos} min</strong></div></div>}
-          {tripStops.length > 0 && (
-            <ol className="public-stops" aria-label="Paradas del recorrido">
-              {tripStops.map((stop, index) => {
-                const estimate = route?.paradas?.find((item) => item.nombre === stop.nombre && item.latitud === stop.latitud);
-                const isNext = !tripFinished && nextStop?.nombre === stop.nombre && nextStop.latitud === stop.latitud;
-                return (
-                  <li key={`${stop.nombre}-${index}`} className={stop.pasada ? 'is-passed' : isNext ? 'is-next' : ''}>
-                    <span className="public-stops-dot" aria-hidden="true" />
-                    <span className="public-stops-name">{stop.nombre}</span>
-                    <span className="public-stops-time">{stop.pasada ? 'Pasó' : estimate?.minutos != null ? `${estimate.minutos} min` : ''}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
+      <div className="pt-sheet">
+        <span className="pt-grab" aria-hidden="true" />
+        <section className="pt-eta" aria-live="polite">
+          <div>
+            <small>{tripFinished ? 'Viaje finalizado' : `Llega a ${trip.destinoNombre || trip.destino}`}</small>
+            <strong>{tripFinished ? 'Terminado' : arrivalClock ?? 'Calculando'}{arrivalClock && arrivalPeriod ? <small>{arrivalPeriod}</small> : null}</strong>
+          </div>
+          {route && !tripFinished && <span className="pt-eta-left">{route.duracionMinutos} min · {route.distanciaKm} km</span>}
         </section>
+
+        <section className="public-trip-summary">
+          <div className="public-trip-route-copy"><h1>{trip.nombreRuta}</h1><p>{trip.origen} <Navigation size={14} /> {trip.destino}</p></div>
+          <div className="public-trip-metrics">
+            <div><Clock3 size={17} /><span><small>Última señal</small><strong>{lastUpdate}</strong></span></div>
+            {nextStop
+              ? <div className="is-next-stop"><MapPin size={17} /><span><small>Próxima parada</small><strong>{nextStop.nombre}{nextStop.minutos != null ? ` · ${nextStop.minutos} min` : ''}</strong></span></div>
+              : <div><MapPin size={17} /><span><small>Restante</small><strong>{route ? `${route.distanciaKm} km` : trip.destinoLatitud && trip.destinoLongitud ? 'Calculando' : 'Por definir'}</strong></span></div>}
+          </div>
+        </section>
+
+        {tripStops.length > 0 && (
+          <ol className="public-stops" aria-label="Paradas del recorrido">
+            {tripStops.map((stop, index) => {
+              const estimate = route?.paradas?.find((item) => item.nombre === stop.nombre && item.latitud === stop.latitud);
+              const isNext = !tripFinished && nextStop?.nombre === stop.nombre && nextStop.latitud === stop.latitud;
+              return (
+                <li key={`${stop.nombre}-${index}`} className={stop.pasada ? 'is-passed' : isNext ? 'is-next' : ''}>
+                  <span className="public-stops-dot" aria-hidden="true" />
+                  <span className="public-stops-name">{stop.nombre}</span>
+                  <span className="public-stops-time">{stop.pasada ? 'Pasó' : estimate?.minutos != null ? `${estimate.minutos} min` : ''}</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
         <aside className="public-chat-card">
           <div className="public-chat-header"><span><MessageCircle size={20} /></span><div><h2>Escribe a Transportes Eunice</h2><p>{session ? `Conectado como ${session.alias}` : 'Canal privado disponible'}</p></div></div>
