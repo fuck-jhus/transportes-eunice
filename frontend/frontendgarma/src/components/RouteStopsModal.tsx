@@ -8,7 +8,7 @@ import api from '../services/api';
 interface Stop { key: string; nombre: string; latitud: number; longitud: number }
 interface RouteInfo { idRuta: number; nombreRuta: string; origen: string; destino: string; destinoLatitud?: number | null; destinoLongitud?: number | null }
 
-const DEFAULT_CENTER: L.LatLngTuple = [14.8347, -91.5180];
+const DEFAULT_CENTER: L.LatLngTuple = [17.0656, -89.1522]; // Melchor de Mencos, Petén
 const newKey = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
 const stopIcon = (index: number) => L.divIcon({

@@ -93,8 +93,8 @@ export interface GoogleMapWebProps {
   }) => Promise<void>;
 }
 
-// Coordenadas por defecto (Quetzaltenango, Guatemala)
-export const DEFAULT_CENTER = { lat: 14.8347, lng: -91.5181 };
+// Coordenadas por defecto: Melchor de Mencos, Petén (origen de las rutas de la empresa)
+export const DEFAULT_CENTER = { lat: 17.0656, lng: -89.1522 };
 
 export const hasValidCoordinates = (lat: unknown, lng: unknown): boolean => {
   const latitude = Number(lat);
@@ -113,21 +113,20 @@ export const escapeHtml = (value: unknown): string => String(value ?? '').replac
   '"': '&quot;',
 }[character] ?? character));
 
-// Nodos viales clave de Guatemala para corredores y rutas urbanas / interurbanas
+// Nodos viales de Petén, Belice y el corredor hacia la capital, usados como puntos intermedios
+// para proponer rutas alternativas en trayectos largos (coordenadas aproximadas de cada cabecera).
 export const GUATEMALA_HIGHWAY_HUBS = [
-  { name: 'Centro Histórico / Parque Central (Xela)', lat: 14.8348, lng: -91.5181 },
-  { name: 'Terminal Minerva / Zona 3 (Xela)', lat: 14.8465, lng: -91.5348 },
-  { name: 'Salcajá / Cuatro Caminos', lat: 14.8778, lng: -91.4589 },
-  { name: 'San Marcos / San Pedro Sac.', lat: 14.9641, lng: -91.7958 },
-  { name: 'Totonicapán', lat: 14.9117, lng: -91.3611 },
-  { name: 'Coatepeque', lat: 14.7042, lng: -91.8631 },
-  { name: 'Mazatenango / Retalhuleu', lat: 14.5342, lng: -91.5303 },
-  { name: 'Huehuetenango (CA-1 Occidente)', lat: 15.3197, lng: -91.4711 },
-  { name: 'Ciudad de Guatemala (CA-9 Norte / CA-1)', lat: 14.6349, lng: -90.5069 },
-  { name: 'Antigua Guatemala', lat: 14.5586, lng: -90.7339 },
-  { name: 'Costa Sur / Escuintla (CA-2 Occidente / CA-9 Sur)', lat: 14.3009, lng: -90.7882 },
+  { name: 'Melchor de Mencos (frontera con Belice)', lat: 17.0656, lng: -89.1522 },
+  { name: 'Santa Elena / Flores (CA-13 / RN-13)', lat: 16.9254, lng: -89.8925 },
+  { name: 'Ixlú / El Remate (cruce a Tikal)', lat: 16.9800, lng: -89.6900 },
+  { name: 'Poptún (CA-13)', lat: 16.3300, lng: -89.4167 },
+  { name: 'Río Dulce / Fronteras (CA-13)', lat: 15.6600, lng: -88.9950 },
+  { name: 'San Ignacio, Belice (George Price Hwy)', lat: 17.1560, lng: -89.0710 },
+  { name: 'Belmopan, Belice', lat: 17.2510, lng: -88.7700 },
+  { name: 'Ciudad de Belice', lat: 17.4990, lng: -88.1890 },
   { name: 'Cobán / Verapaces (CA-14)', lat: 15.4708, lng: -90.3708 },
   { name: 'El Rancho / Atlántico (CA-9)', lat: 14.9122, lng: -90.0156 },
+  { name: 'Ciudad de Guatemala (CA-9 Norte / CA-1)', lat: 14.6349, lng: -90.5069 },
 ];
 
 // Función para calcular distancia en KM (Fórmula Haversine)

@@ -89,7 +89,8 @@ interface LeafletNativeMapProps {
   onUserGesture?: () => void;
 }
 
-const INITIAL_CENTER = { latitude: 14.8347, longitude: -91.5181 };
+// Melchor de Mencos, Petén (origen de las rutas de la empresa).
+const INITIAL_CENTER = { latitude: 17.0656, longitude: -89.1522 };
 
 const serializeForScript = (value: unknown): string =>
   JSON.stringify(value)

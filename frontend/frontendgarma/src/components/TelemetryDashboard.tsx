@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { isAxiosError } from 'axios';
 import { useAuth } from '../context/useAuth';
 import api, { buildWebSocketUrl } from '../services/api';
-import { GoogleMapWeb } from './GoogleMapWeb';
 import { ConfirmationDialog } from './ConfirmationDialog';
 import { Dialog, Field } from './Dialog';
 import type { ConfirmationState } from './ConfirmationDialog';
@@ -23,35 +22,24 @@ import type { Alerta, Autobus, ChatMessage, DashboardTab, LiveTelemetryData, Man
 import { 
   Navigation, 
   Bus, 
-  Users, 
-  MessageSquare, 
-  MessageCircle,
-  Search, 
-  Radio, 
-  AlertTriangle, 
-  CheckCircle2,
-  Send,
-  Trash2,
-  Plus,
-  Pencil,
-  UserRoundCheck,
-  UserRoundX,
   Save,
   RefreshCw,
-  FileDown,
-  Sheet,
-  ChevronDown,
-  Gauge,
-  Wifi,
-  BarChart3,
   Copy,
   ExternalLink,
   QrCode,
-  MapPinned,
   MapPin,
-  ArrowRight,
   BookmarkPlus
 } from 'lucide-react';
+import { FleetMapView } from './dashboard/FleetMapView';
+import { UsersView } from './dashboard/UsersView';
+import { EntityFormModal } from './dashboard/EntityFormModal';
+import { RoutesView } from './dashboard/RoutesView';
+import { BusesView } from './dashboard/BusesView';
+import { TripsView } from './dashboard/TripsView';
+import { AlertsView } from './dashboard/AlertsView';
+import { ActivityView } from './dashboard/ActivityView';
+import { ChatView } from './dashboard/ChatView';
+import { ChatContextMenu } from './dashboard/ChatContextMenu';
 
 interface PublicTripAccess {
   activo: boolean;
@@ -126,47 +114,6 @@ const mergeLiveSnapshot = (
     }
   });
   return snapshot;
-};
-
-// `now` es el reloj de frescura del panel, que avanza cada pocos segundos. Una lectura más nueva que ese
-// reloj es normal (llegó entre dos avances), así que el límite de "fecha futura" usa la hora real.
-const isTelemetryFresh = (bus: LiveTelemetryData, now: number) => {
-  if (bus.isOffline || !bus.lastObservedAt) return false;
-  const wallClock = Math.max(now, Date.now());
-  return now - bus.lastObservedAt < 30000 && bus.lastObservedAt <= wallClock + 5000;
-};
-
-// Mismos umbrales que los marcadores del mapa: más de 80 km/h es alerta y más de 50 es precaución.
-const speedChipColors = (speed: number | undefined) => {
-  const kmh = speed || 0;
-  if (kmh > 80) return { backgroundColor: 'var(--danger-soft)', color: 'var(--danger-ink)', border: '1px solid transparent' };
-  if (kmh > 50) return { backgroundColor: 'var(--warning-soft)', color: 'var(--warning-ink)', border: '1px solid transparent' };
-  return { backgroundColor: 'var(--success-soft)', color: 'var(--success)', border: '1px solid transparent' };
-};
-
-// Tonos de la paleta Ruta cálida que se leen bien en modo claro y oscuro.
-const CHAT_SENDER_PALETTE = [
-  { accent: '#2F8A66', light: '#e3f0e9', dark: 'rgba(47, 138, 102, 0.18)' },
-  { accent: '#A8740F', light: '#f7ecd4', dark: 'rgba(168, 116, 15, 0.2)' },
-  { accent: '#B9493A', light: '#f6e2de', dark: 'rgba(185, 73, 58, 0.18)' },
-  { accent: '#3F7AA3', light: '#e2edf4', dark: 'rgba(63, 122, 163, 0.2)' },
-  { accent: '#7D62A8', light: '#ece6f4', dark: 'rgba(125, 98, 168, 0.2)' },
-  { accent: '#2A8A8A', light: '#ddefee', dark: 'rgba(42, 138, 138, 0.2)' },
-];
-
-const getChatSenderVisual = (id: number, name: string) => {
-  const source = `${id}:${name}`;
-  let hash = 0;
-  for (let index = 0; index < source.length; index += 1) {
-    hash = ((hash << 5) - hash + source.charCodeAt(index)) | 0;
-  }
-  return CHAT_SENDER_PALETTE[Math.abs(hash) % CHAT_SENDER_PALETTE.length];
-};
-
-const getChatInitials = (name: string) => {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '?';
-  return `${words[0][0] ?? ''}${words.length > 1 ? words[words.length - 1][0] ?? '' : ''}`.toUpperCase();
 };
 
 export const TelemetryDashboard: React.FC = () => {
@@ -1773,405 +1720,80 @@ export const TelemetryDashboard: React.FC = () => {
 
 
         {/* VISTA DE TRACKING SPLIT-SCREEN (MAPA + LISTA DE UNIDADES SAAS) */}
-        {(activeTab === 'map' || activeTab === 'telemetry') && (
-          <div className={`ops-live${canMonitorOperations ? '' : ' is-pilot'}`}>
-            {canMonitorOperations && (() => {
-              const fleet = getTrackingFleet();
-              const isTracking = (b: LiveTelemetryData) => !b.isPrivacyMode && isTelemetryFresh(b, freshnessTimestamp) && hasValidCoordinates(b.latitud, b.longitud);
-              const trackingCount = fleet.filter(isTracking).length;
-              const privacyCount = getDeduplicatedLiveBuses(liveBuses).filter(b => b.isPrivacyMode).length;
-              const noSignalCount = fleet.filter(b => !b.isPrivacyMode && !isTracking(b)).length;
-              const speedingCount = fleet.filter(b => isTracking(b) && (b.velocidadKmh || 0) > 80).length;
-              const query = trackingSearchQuery.trim().toLowerCase();
-              const visible = (trackingTabFilter === 'active' ? fleet.filter(isTracking) : fleet).filter(b => !query
-                || b.placaAutobus?.toLowerCase().includes(query)
-                || b.nombrePiloto?.toLowerCase().includes(query)
-                || b.nombreRuta?.toLowerCase().includes(query));
-              const routeLabel = (b: LiveTelemetryData) => b.isOffline
-                ? (b.marcaModelo || 'Sin conexión')
-                : (b.destinoNombre ? `Hacia ${b.destinoNombre}` : (b.nombreRuta && b.nombreRuta !== 'N/D' && b.nombreRuta !== 'Sin Ruta Asignada' ? b.nombreRuta : 'Sin ruta asignada'));
-
-              return (
-                <aside className="ops-rail" aria-label="Unidades de la flota">
-                  <div className="ops-rail-head">
-                    <h1>Flota en vivo</h1>
-                    <span className="ops-sync"><Radio size={13} aria-hidden="true" />
-                      {lastTelemetrySyncAt ? new Date(lastTelemetrySyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Sin sincronizar'}
-                    </span>
-                  </div>
-
-                  <div className="ops-chips">
-                    <span className="ops-chip is-ok">{trackingCount} en línea</span>
-                    {noSignalCount > 0 && <span className="ops-chip is-warn">{noSignalCount} sin GPS</span>}
-                    {speedingCount > 0 && <span className="ops-chip is-alert">{speedingCount} con exceso</span>}
-                    {privacyCount > 0 && <span className="ops-chip">{privacyCount} en privacidad</span>}
-                  </div>
-
-                  <label className="ops-search">
-                    <Search size={16} aria-hidden="true" />
-                    <input
-                      type="search"
-                      placeholder="Placa, piloto o ruta"
-                      aria-label="Buscar unidad, piloto o ruta"
-                      value={trackingSearchQuery}
-                      onChange={(e) => setTrackingSearchQuery(e.target.value)}
-                    />
-                  </label>
-
-                  <div className="ops-segment" role="group" aria-label="Qué unidades mostrar">
-                    <button type="button" aria-pressed={trackingTabFilter === 'active'} onClick={() => setTrackingTabFilter('active')}>
-                      En ruta <span>{trackingCount}</span>
-                    </button>
-                    <button type="button" aria-pressed={trackingTabFilter === 'all'} onClick={() => setTrackingTabFilter('all')}>
-                      Toda la flota <span>{fleet.length}</span>
-                    </button>
-                  </div>
-
-                  <ul className="ops-list">
-                    {visible.length === 0 && (
-                      <li className="ops-empty">
-                        {query ? 'Ninguna unidad coincide con la búsqueda.' : (trackingTabFilter === 'active' ? 'No hay unidades transmitiendo ahora.' : 'Aún no hay unidades registradas.')}
-                      </li>
-                    )}
-                    {visible.map((bus) => {
-                      const hasPosition = isTracking(bus);
-                      const speed = bus.velocidadKmh || 0;
-                      const state = !hasPosition ? 'off' : speed > 80 ? 'alert' : speed > 50 ? 'warn' : 'ok';
-                      const statusText = bus.isPrivacyMode ? 'Privacidad' : bus.isOffline ? 'Fuera de línea' : !isTelemetryFresh(bus, freshnessTimestamp) ? 'Sin señal' : 'Sin GPS';
-                      const content = (
-                        <>
-                          <span className="ops-unit-top">
-                            <strong>{bus.placaAutobus}</strong>
-                            {hasPosition
-                              ? <span className="ops-speed" style={speedChipColors(speed)}>{speed} km/h</span>
-                              : <span className="ops-speed is-off">{statusText}</span>}
-                          </span>
-                          <span className="ops-unit-sub">{bus.nombrePiloto || 'Sin piloto'} · {routeLabel(bus)}</span>
-                        </>
-                      );
-                      return (
-                        <li key={bus.placaAutobus}>
-                          {hasPosition ? (
-                            <button
-                              type="button"
-                              className="ops-unit"
-                              data-state={state}
-                              aria-pressed={focusedBusPlaca === bus.placaAutobus}
-                              aria-label={`Ver ${bus.placaAutobus} en el mapa`}
-                              onClick={() => setFocusedBusPlaca(bus.placaAutobus)}
-                            >
-                              {content}
-                            </button>
-                          ) : (
-                            <div className="ops-unit" data-state={state}>{content}</div>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </aside>
-              );
-            })()}
-
-            <section className="ops-map" aria-label="Mapa en vivo">
-              <GoogleMapWeb
-                buses={(() => {
-                  const activeMap = new Map<string, LiveTelemetryData>();
-                  const now = freshnessTimestamp;
-                  getDeduplicatedLiveBuses(liveBuses).forEach((bus) => {
-                    const isFresh = isTelemetryFresh(bus, now);
-                    if (
-                      bus &&
-                      bus.placaAutobus &&
-                      !bus.isPrivacyMode &&
-                      !bus.isOffline &&
-                      isFresh &&
-                      hasValidCoordinates(bus.latitud, bus.longitud)
-                    ) {
-                      activeMap.set(bus.placaAutobus, bus);
-                    }
-                  });
-                  return Array.from(activeMap.values());
-                })()}
-                privacyBusesList={(() => {
-                  const privList: LiveTelemetryData[] = [];
-                  getDeduplicatedLiveBuses(liveBuses).forEach((bus) => {
-                    if (bus && bus.placaAutobus && bus.isPrivacyMode) {
-                      privList.push(bus);
-                    }
-                  });
-                  trips
-                    .filter((t) => t.estadoViaje === 'En Curso')
-                    .forEach((t) => {
-                      const liveBus = liveBuses[t.placaAutobus];
-                      if (!liveBus || liveBus.isPrivacyMode || !hasValidCoordinates(liveBus.latitud, liveBus.longitud)) {
-                        if (!privList.some((p) => p.placaAutobus === t.placaAutobus)) {
-                          privList.push({
-                            placaAutobus: t.placaAutobus,
-                            nombrePiloto: t.nombrePiloto,
-                            nombreRuta: t.nombreRuta || 'Ruta Principal',
-                            isPrivacyMode: Boolean(liveBus?.isPrivacyMode),
-                            locationStatus: liveBus?.isPrivacyMode ? 'privacy' : 'unavailable',
-                            velocidadKmh: 0,
-                            latitud: 0,
-                            longitud: 0,
-                            fechaHoraDispositivo: new Date().toISOString()
-                          });
-                        }
-                      }
-                    });
-                  return privList;
-                })()}
-                userRole={user?.tipoRol}
-                selectedBusPlaca={focusedBusPlaca}
-                onSelectBus={setFocusedBusPlaca}
-                activeLiveRoutePlaca={activeLiveRoutePlaca}
-                onToggleLiveRoute={handleToggleLiveRoute}
-                theme={theme}
-                onNotify={notify}
-                pilotTracking={pilotTracking}
-                onPilotNavigationChange={destination => setPilotNavigation(destination ? { ...destination,
-                  tripId: activeTripRef.current?.idViaje, revision: activeTripRef.current?.revisionDestino ?? 0 } : null)}
-                activeTripId={activeTrip?.idViaje ?? null}
-                activeTripRouteName={activeTrip?.nombreRuta ?? null}
-                onSavePilotRoute={handleSavePilotRoute}
-              />
-
-              {canMonitorOperations && (() => {
-                const focusedBus = (focusedBusPlaca ? liveBuses[focusedBusPlaca] : undefined)
-                  || Object.values(liveBuses).find(b => !b.isPrivacyMode && hasValidCoordinates(b.latitud, b.longitud));
-                if (!focusedBus) return null;
-
-                const hasPosition = !focusedBus.isPrivacyMode && hasValidCoordinates(focusedBus.latitud, focusedBus.longitud);
-                const speed = focusedBus.velocidadKmh || 0;
-                const hasNavRoute = Boolean(hasPosition && focusedBus.isTripActive && hasValidCoordinates(focusedBus.destinoLat, focusedBus.destinoLng));
-                const showingRoute = activeLiveRoutePlaca === focusedBus.placaAutobus;
-
-                return (
-                  <div className="ops-focus" data-state={!hasPosition ? 'off' : speed > 80 ? 'alert' : speed > 50 ? 'warn' : 'ok'}>
-                    <div className="ops-focus-id">
-                      <span>{focusedBus.nombrePiloto || 'Sin piloto'}</span>
-                      <strong>{focusedBus.placaAutobus}</strong>
-                      <span>{focusedBus.destinoNombre ? `Hacia ${focusedBus.destinoNombre}` : (focusedBus.nombreRuta || 'Sin ruta asignada')}</span>
-                    </div>
-                    <div className="ops-focus-speed">
-                      {hasPosition ? (
-                        <>
-                          <strong style={{ color: speedChipColors(speed).color }}>{speed}</strong>
-                          <span>km/h{speed > 80 ? ' · exceso' : ''}</span>
-                        </>
-                      ) : (
-                        <span>{focusedBus.isPrivacyMode ? 'En privacidad' : 'Sin GPS'}</span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className={showingRoute ? 'ops-button is-secondary' : 'ops-button'}
-                      disabled={!hasNavRoute && !showingRoute}
-                      onClick={() => handleToggleLiveRoute(focusedBus.placaAutobus)}
-                    >
-                      {showingRoute ? 'Ocultar recorrido' : (hasNavRoute ? 'Ver recorrido' : 'Sin destino fijado')}
-                    </button>
-                  </div>
-                );
-              })()}
-            </section>
-          </div>
-        )}
+        <FleetMapView
+          activeLiveRoutePlaca={activeLiveRoutePlaca}
+          activeTab={activeTab}
+          activeTrip={activeTrip}
+          activeTripRef={activeTripRef}
+          canMonitorOperations={canMonitorOperations}
+          focusedBusPlaca={focusedBusPlaca}
+          freshnessTimestamp={freshnessTimestamp}
+          getDeduplicatedLiveBuses={getDeduplicatedLiveBuses}
+          getTrackingFleet={getTrackingFleet}
+          handleSavePilotRoute={handleSavePilotRoute}
+          handleToggleLiveRoute={handleToggleLiveRoute}
+          lastTelemetrySyncAt={lastTelemetrySyncAt}
+          liveBuses={liveBuses}
+          notify={notify}
+          pilotTracking={pilotTracking}
+          setFocusedBusPlaca={setFocusedBusPlaca}
+          setPilotNavigation={setPilotNavigation}
+          setTrackingSearchQuery={setTrackingSearchQuery}
+          setTrackingTabFilter={setTrackingTabFilter}
+          theme={theme}
+          trackingSearchQuery={trackingSearchQuery}
+          trackingTabFilter={trackingTabFilter}
+          trips={trips}
+          user={user}
+        />
 
       {/* VISTA DE GESTIÓN DE USUARIOS (Solo Administrador y SuperAdministrador) */}
-      {activeTab === 'users' && (user?.tipoRol === 'Administrador' || user?.tipoRol === 'SuperAdministrador') && (() => {
-        const q = directoryQuery.trim().toLowerCase();
-        const roleGroup = (rol: string) => rol === 'Piloto' ? 'pilots' : rol === 'Supervisor' ? 'supervisors' : 'admins';
-        const counts = { all: users.length, pilots: 0, supervisors: 0, admins: 0 } as Record<string, number>;
-        users.forEach((u) => { counts[roleGroup(u.tipoRol)] += 1; });
-        const visible = users.filter((u) => (directoryFilter === 'all' || roleGroup(u.tipoRol) === directoryFilter)
-          && (!q || u.nombreCompleto.toLowerCase().includes(q) || u.usuarioLogin.toLowerCase().includes(q)));
-        const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?';
-        return (
-          <div className="screen directory-screen">
-            <header className="screen-head">
-              <div>
-                <h1>Personal</h1>
-                <p>{users.length} personas con acceso al sistema.</p>
-              </div>
-              <div className="screen-head-actions">
-                <button type="button" className="pill-button is-highlight" onClick={openCreateModal}><Plus size={16} aria-hidden="true" /> Agregar persona</button>
-              </div>
-            </header>
-
-            <div className="directory-tools">
-              <label className="ops-search">
-                <Search size={16} aria-hidden="true" />
-                <input type="search" placeholder="Nombre o usuario" aria-label="Buscar personal" value={directoryQuery} onChange={(e) => setDirectoryQuery(e.target.value)} />
-              </label>
-              <div className="ops-segment is-inline" role="group" aria-label="Filtrar por perfil">
-                {[['all', 'Todos'], ['pilots', 'Pilotos'], ['supervisors', 'Supervisores'], ['admins', 'Administración']].map(([key, label]) => (
-                  <button key={key} type="button" aria-pressed={directoryFilter === key} onClick={() => setDirectoryFilter(key)}>
-                    {label} <span>{counts[key]}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {crudError && <div role="alert" className="inline-error">{crudError}</div>}
-
-            {loadingUsers ? (
-              <p className="feed-empty">Cargando personal…</p>
-            ) : visible.length === 0 ? (
-              <p className="feed-empty">Nadie coincide con la búsqueda.</p>
-            ) : (
-              <ul className="dir-list" aria-label="Personal registrado">
-                {visible.map((u) => (
-                  <li key={u.idUsuario} className="dir-row person-row" data-inactive={u.estado !== 'Activo' || undefined}>
-                    <span className="dir-avatar" aria-hidden="true">{initials(u.nombreCompleto)}</span>
-                    <div className="dir-main">
-                      <strong>{u.nombreCompleto}</strong>
-                      <span>@{u.usuarioLogin}</span>
-                    </div>
-                    <span className={`role-chip is-${roleGroup(u.tipoRol)}`}>{u.tipoRol}</span>
-                    <span className={`state-text ${u.estado === 'Activo' ? 'is-on' : 'is-off'}`}>{u.estado === 'Activo' ? 'Activo' : 'Sin acceso'}</span>
-                    <div className="dir-actions">
-                      <button type="button" className="pill-button is-ghost" onClick={() => openEditModal(u)}><Pencil size={14} aria-hidden="true" /> Editar</button>
-                      <button type="button" className="pill-button is-ghost" onClick={() => handleToggleEstado(u)}>
-                        {u.estado === 'Activo' ? <><UserRoundX size={14} aria-hidden="true" /> Quitar acceso</> : <><UserRoundCheck size={14} aria-hidden="true" /> Dar acceso</>}
-                      </button>
-                      {u.usuarioLogin !== 'superadmin' && u.usuarioLogin !== 'admin' ? (
-                        <button type="button" className="icon-pill is-danger" aria-label={`Eliminar a ${u.nombreCompleto}`} title="Eliminar" onClick={() => handleDeleteUser(u)}>
-                          <Trash2 size={15} aria-hidden="true" />
-                        </button>
-                      ) : <span className="icon-pill is-placeholder" aria-hidden="true" />}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        );
-      })()}
+      <UsersView
+        activeTab={activeTab}
+        crudError={crudError}
+        directoryFilter={directoryFilter}
+        directoryQuery={directoryQuery}
+        handleDeleteUser={handleDeleteUser}
+        handleToggleEstado={handleToggleEstado}
+        loadingUsers={loadingUsers}
+        openCreateModal={openCreateModal}
+        openEditModal={openEditModal}
+        setDirectoryFilter={setDirectoryFilter}
+        setDirectoryQuery={setDirectoryQuery}
+        user={user}
+        users={users}
+      />
 
       {/* MODAL / FORMULARIO FLOTANTE (GLASSMORPHISM) */}
-      {showModal && (
-        <Dialog
-          kicker="Personal"
-          icon={<Users size={20} />}
-          title={editingUserId === null ? 'Agregar persona' : 'Editar persona'}
-          description={editingUserId === null
-            ? 'Crea el acceso para un piloto, supervisor o administrador.'
-            : 'Actualiza sus datos. Deja la contraseña vacía para conservar la actual.'}
-          onClose={() => setShowModal(false)}
-          footer={(
-            <>
-              <button type="button" className="pill-button is-ghost" onClick={() => setShowModal(false)}>Cancelar</button>
-              <button type="submit" form="user-form" className="pill-button"><Save size={16} aria-hidden="true" /> Guardar</button>
-            </>
-          )}
-        >
-          {crudError && <div role="alert" className="auth-alert">{crudError}</div>}
-          <form id="user-form" className="dlg-form" onSubmit={handleSaveUser}>
-            <Field label="Nombre completo" htmlFor="user-name" wide>
-              <input id="user-name" className="dlg-input" type="text" value={formNombre} onChange={(e) => setFormNombre(e.target.value)} required autoFocus placeholder="Ej. Juan Pérez" />
-            </Field>
-            <Field label="Usuario para entrar" htmlFor="user-login">
-              <input id="user-login" className="dlg-input" type="text" value={formLogin} onChange={(e) => setFormLogin(e.target.value)} required autoComplete="off" placeholder="Ej. jperez" />
-            </Field>
-            <Field label="Rol">
-              <AnimatedSelect aria-label="Rol del usuario" value={formRol} onChange={(e) => setFormRol(e.target.value as ManagedUser['tipoRol'])}>
-                <option value="Piloto">Piloto</option>
-                <option value="Administrador">Administrador</option>
-                <option value="Supervisor">Supervisor</option>
-              </AnimatedSelect>
-            </Field>
-            <Field
-              label="Contraseña"
-              htmlFor="user-password"
-              hint={editingUserId !== null ? 'Déjala vacía para conservar la actual.' : 'Mínimo 12 caracteres.'}
-            >
-              <input
-                id="user-password"
-                className="dlg-input"
-                type="password"
-                value={formContrasena}
-                onChange={(e) => setFormContrasena(e.target.value)}
-                required={editingUserId === null}
-                minLength={formContrasena ? 12 : undefined}
-                maxLength={128}
-                autoComplete="new-password"
-                placeholder={editingUserId !== null ? '••••••••••••' : 'Nueva contraseña'}
-              />
-            </Field>
-            <Field label="Estado">
-              <AnimatedSelect aria-label="Estado del usuario" value={formEstado} onChange={(e) => setFormEstado(e.target.value as ManagedUser['estado'])}>
-                <option value="Activo">Activo</option>
-                <option value="Inactivo">Inactivo</option>
-              </AnimatedSelect>
-            </Field>
-          </form>
-        </Dialog>
-      )}
+      <EntityFormModal
+        crudError={crudError}
+        editingUserId={editingUserId}
+        formContrasena={formContrasena}
+        formEstado={formEstado}
+        formLogin={formLogin}
+        formNombre={formNombre}
+        formRol={formRol}
+        handleSaveUser={handleSaveUser}
+        setFormContrasena={setFormContrasena}
+        setFormEstado={setFormEstado}
+        setFormLogin={setFormLogin}
+        setFormNombre={setFormNombre}
+        setFormRol={setFormRol}
+        setShowModal={setShowModal}
+        showModal={showModal}
+      />
 
-      {activeTab === 'routes' && canMonitorOperations && (() => {
-        const q = directoryQuery.trim().toLowerCase();
-        const visible = routes.filter((r) => !q || [r.nombreRuta, r.origen, r.destino].some((v) => v?.toLowerCase().includes(q)));
-        return (
-          <div className="screen directory-screen">
-            <header className="screen-head">
-              <div>
-                <h1>Rutas</h1>
-                <p>Trayectos guardados para despachar más rápido.</p>
-              </div>
-              {canManageOperations && (
-                <div className="screen-head-actions">
-                  <button type="button" className="pill-button is-highlight" onClick={openCreateRouteModal}><Plus size={16} aria-hidden="true" /> Nueva ruta</button>
-                </div>
-              )}
-            </header>
-
-            <div className="directory-tools">
-              <label className="ops-search">
-                <Search size={16} aria-hidden="true" />
-                <input type="search" placeholder="Nombre, origen o destino" aria-label="Buscar rutas" value={directoryQuery} onChange={(e) => setDirectoryQuery(e.target.value)} />
-              </label>
-            </div>
-
-            {crudError && <div role="alert" className="inline-error">{crudError}</div>}
-
-            {routes.length === 0 ? (
-              <div className="feed-empty is-column">
-                <MapPinned size={32} strokeWidth={1.5} aria-hidden="true" />
-                <p><strong>Todavía no hay rutas guardadas.</strong></p>
-                <p>Crea una aquí o deja que un piloto guarde su recorrido desde el mapa.</p>
-              </div>
-            ) : visible.length === 0 ? (
-              <p className="feed-empty">Ninguna ruta coincide con la búsqueda.</p>
-            ) : (
-              <ul className="route-list" aria-label="Rutas guardadas">
-                {visible.map((route) => {
-                  const gpsReady = route.destinoLatitud != null && route.destinoLongitud != null;
-                  return (
-                    <li key={route.idRuta} className="route-row">
-                      <div className="route-row-name">
-                        <strong>{route.nombreRuta}</strong>
-                        <span className={gpsReady ? 'is-ready' : ''}>{gpsReady ? 'Lista para navegación GPS' : 'Solo para despacho'}</span>
-                      </div>
-                      <div className="route-path" aria-label={`De ${route.origen} a ${route.destino}`}>
-                        <span className="route-stop is-start">{route.origen}</span>
-                        <span className="route-line" aria-hidden="true"><ArrowRight size={14} /></span>
-                        <span className="route-stop is-end">{route.destino}</span>
-                      </div>
-                      {canManageOperations && (
-                        <button type="button" className="pill-button is-ghost route-stops-button" onClick={() => setStopsRoute(route)}>
-                          <MapPin size={14} aria-hidden="true" /> Paradas
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        );
-      })()}
+      <RoutesView
+        activeTab={activeTab}
+        canManageOperations={canManageOperations}
+        canMonitorOperations={canMonitorOperations}
+        crudError={crudError}
+        directoryQuery={directoryQuery}
+        openCreateRouteModal={openCreateRouteModal}
+        routes={routes}
+        setDirectoryQuery={setDirectoryQuery}
+        setStopsRoute={setStopsRoute}
+      />
 
       {showRouteModal && (
         <Dialog
@@ -2193,99 +1815,38 @@ export const TelemetryDashboard: React.FC = () => {
           {crudError && <div role="alert" className="auth-alert">{crudError}</div>}
           <form id="route-form" className="dlg-form" onSubmit={handleSaveAdminRoute}>
             <Field label="Nombre de la ruta" htmlFor="route-name" wide>
-              <input id="route-name" className="dlg-input" value={formRouteName} onChange={(event) => setFormRouteName(event.target.value)} minLength={2} maxLength={100} required autoFocus placeholder="Ej. Terminal - Centro" />
+              <input id="route-name" className="dlg-input" value={formRouteName} onChange={(event) => setFormRouteName(event.target.value)} minLength={2} maxLength={100} required autoFocus placeholder="Ej. Melchor de Mencos - Flores" />
             </Field>
             <Field label="Origen" htmlFor="route-origin">
-              <input id="route-origin" className="dlg-input" value={formRouteOrigin} onChange={(event) => setFormRouteOrigin(event.target.value)} minLength={2} maxLength={100} required placeholder="Ej. Terminal Minerva" />
+              <input id="route-origin" className="dlg-input" value={formRouteOrigin} onChange={(event) => setFormRouteOrigin(event.target.value)} minLength={2} maxLength={100} required placeholder="Ej. Barrio El Campito, Melchor de Mencos" />
             </Field>
             <Field label="Destino" htmlFor="route-destination">
-              <input id="route-destination" className="dlg-input" value={formRouteDestination} onChange={(event) => setFormRouteDestination(event.target.value)} minLength={2} maxLength={100} required placeholder="Ej. Parque Central" />
+              <input id="route-destination" className="dlg-input" value={formRouteDestination} onChange={(event) => setFormRouteDestination(event.target.value)} minLength={2} maxLength={100} required placeholder="Ej. Flores, Petén" />
             </Field>
           </form>
         </Dialog>
       )}
 
       {/* La supervisión puede consultar la flota; solo administración puede modificarla. */}
-      {activeTab === 'buses' && canMonitorOperations && (() => {
-        const q = directoryQuery.trim().toLowerCase();
-        const withTrip = buses.map((b) => ({ bus: b, trip: trips.find(t => t.idAutobus === b.idAutobus && t.estadoViaje === 'En Curso') }));
-        const stateOf = (entry: { bus: Autobus; trip?: Viaje }) => entry.bus.estado === 'En Taller' ? 'shop' : entry.bus.estado === 'Inactivo' ? 'off' : entry.trip ? 'road' : 'base';
-        const counts: Record<string, number> = { all: withTrip.length, road: 0, base: 0, shop: 0, off: 0 };
-        withTrip.forEach((e) => { counts[stateOf(e)] += 1; });
-        const visible = withTrip.filter((e) => (directoryFilter === 'all' || stateOf(e) === directoryFilter)
-          && (!q || e.bus.placa.toLowerCase().includes(q) || e.bus.marcaModelo?.toLowerCase().includes(q) || e.trip?.nombrePiloto?.toLowerCase().includes(q)));
-        const stateLabel: Record<string, string> = { road: 'En ruta', base: 'En base', shop: 'En taller', off: 'Inactivo' };
-        return (
-          <div className="screen directory-screen">
-            <header className="screen-head">
-              <div>
-                <h1>Autobuses</h1>
-                <p>{counts.road} en ruta, {counts.base} en base{counts.shop ? `, ${counts.shop} en taller` : ''}.</p>
-              </div>
-              {canManageOperations && (
-                <div className="screen-head-actions">
-                  <button type="button" className="pill-button is-highlight" onClick={openCreateBusModal}><Plus size={16} aria-hidden="true" /> Agregar autobús</button>
-                </div>
-              )}
-            </header>
-
-            <div className="directory-tools">
-              <label className="ops-search">
-                <Search size={16} aria-hidden="true" />
-                <input type="search" placeholder="Placa, modelo o piloto" aria-label="Buscar autobuses" value={directoryQuery} onChange={(e) => setDirectoryQuery(e.target.value)} />
-              </label>
-              <div className="ops-segment is-inline" role="group" aria-label="Filtrar por estado">
-                {[['all', 'Todos'], ['road', 'En ruta'], ['base', 'En base'], ['shop', 'En taller']].map(([key, label]) => (
-                  <button key={key} type="button" aria-pressed={directoryFilter === key} onClick={() => setDirectoryFilter(key)}>
-                    {label} <span>{counts[key]}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {crudError && <div role="alert" className="inline-error">{crudError}</div>}
-
-            {loadingBuses ? (
-              <p className="feed-empty">Cargando autobuses…</p>
-            ) : visible.length === 0 ? (
-              <p className="feed-empty">Ningún autobús coincide.</p>
-            ) : (
-              <ul className="bus-board" aria-label="Flota registrada">
-                {visible.map((entry) => {
-                  const state = stateOf(entry);
-                  return (
-                    <li key={entry.bus.idAutobus} className="bus-tile" data-state={state}>
-                      <div className="bus-tile-top">
-                        <span className="plate">{entry.bus.placa}</span>
-                        <span className={`bus-state is-${state}`}>{stateLabel[state]}</span>
-                      </div>
-                      <div className="bus-tile-body">
-                        <span>{entry.bus.marcaModelo || 'Modelo sin registrar'}</span>
-                        <strong>{entry.trip ? entry.trip.nombrePiloto : 'Sin piloto en ruta'}</strong>
-                        {entry.trip?.nombreRuta && entry.trip.nombreRuta !== 'N/D' && <span>{entry.trip.nombreRuta}</span>}
-                      </div>
-                      {canManageOperations && (
-                        <div className="bus-tile-actions">
-                          <button type="button" className="pill-button is-ghost" onClick={() => openEditBusModal(entry.bus)}><Pencil size={14} aria-hidden="true" /> Editar</button>
-                          <button type="button" className="pill-button is-ghost" onClick={() => setQrBus(entry.bus)}><QrCode size={14} aria-hidden="true" /> QR</button>
-                          {entry.trip && (
-                            <button type="button" className="pill-button is-ghost" onClick={() => { setFocusedBusPlaca(entry.bus.placa); setActiveTab('map'); }}>
-                              <Navigation size={14} aria-hidden="true" /> Mapa
-                            </button>
-                          )}
-                          <button type="button" className="icon-pill is-danger" aria-label={`Eliminar unidad ${entry.bus.placa}`} title="Eliminar" onClick={() => handleDeleteBus(entry.bus.idAutobus)}>
-                            <Trash2 size={15} aria-hidden="true" />
-                          </button>
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        );
-      })()}
+      <BusesView
+        activeTab={activeTab}
+        buses={buses}
+        canManageOperations={canManageOperations}
+        canMonitorOperations={canMonitorOperations}
+        crudError={crudError}
+        directoryFilter={directoryFilter}
+        directoryQuery={directoryQuery}
+        handleDeleteBus={handleDeleteBus}
+        loadingBuses={loadingBuses}
+        openCreateBusModal={openCreateBusModal}
+        openEditBusModal={openEditBusModal}
+        setActiveTab={setActiveTab}
+        setDirectoryFilter={setDirectoryFilter}
+        setDirectoryQuery={setDirectoryQuery}
+        setFocusedBusPlaca={setFocusedBusPlaca}
+        setQrBus={setQrBus}
+        trips={trips}
+      />
 
 
       {showBusModal && (
@@ -2403,265 +1964,62 @@ export const TelemetryDashboard: React.FC = () => {
 
 
       {/* Supervisión consulta los viajes; administración gestiona despachos. */}
-      {activeTab === 'trips' && canMonitorOperations && (
-        <div className="dashboard-view data-view" style={usersContainerStyle}>
-          <div className="data-view-header" style={tableHeaderStyle}>
-            <h2 style={cardTitleStyle}>Planificación de Viajes Diarios</h2>
-            {canManageOperations && (
-              <button className="button-with-icon" onClick={openCreateTripModal} style={addButtonStyle}>
-                <Plus size={16} /> Registrar Despacho
-              </button>
-            )}
-          </div>
-
-          {crudError && (
-            <div style={errorBannerStyle}>
-               {crudError}
-            </div>
-          )}
-
-          {loadingTrips ? (
-            <div style={loadingTableStyle}>Cargando viajes programados de SQL Server...</div>
-          ) : (
-            <div className="responsive-table" style={tableWrapperStyle}>
-              <table style={tableStyle}>
-                <thead>
-                  <tr>
-                    <th style={thStyle}>ID</th>
-                    <th style={thStyle}>Piloto</th>
-                    <th style={thStyle}>Autobús (Placa)</th>
-                    <th style={thStyle}>Ruta Asignada</th>
-                    <th style={thStyle}>Hora Salida</th>
-                    <th style={thStyle}>Hora Llegada</th>
-                    <th style={thStyle}>Estado</th>
-                    <th style={thStyle}>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {trips.map((t) => (
-                    <tr key={t.idViaje} style={trStyle}>
-                      <td data-label="ID" style={tdStyle}>{t.idViaje}</td>
-                      <td data-label="Piloto" style={tdStyle}>{t.nombrePiloto}</td>
-                      <td data-label="Autobús" style={tdStyle}>{t.placaAutobus}</td>
-                      <td data-label="Ruta" style={tdStyle}>{t.nombreRuta || 'N/D'}</td>
-                      <td data-label="Salida" style={tdStyle}>{new Date(t.fechaInicio).toLocaleString()}</td>
-                      <td data-label="Llegada" style={tdStyle}>
-                        {t.fechaFin ? new Date(t.fechaFin).toLocaleString() : 'En Tránsito'}
-                      </td>
-                      <td data-label="Estado" style={tdStyle}>
-                        <span style={statusBadgeStyle(t.estadoViaje)}>{t.estadoViaje}</span>
-                      </td>
-                      <td data-label="Acciones" style={tdStyle}>
-                        {t.estadoViaje === 'En Curso' && canManageOperations ? (
-                          <button onClick={() => handleFinalizeTrip(t.idViaje)} style={activateButtonStyle}>
-                            Finalizar Viaje
-                          </button>
-                        ) : (
-                          <span style={{ color: '#8b9bb4', fontSize: '0.85rem' }}>Ninguna</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
+      <TripsView
+        activateButtonStyle={activateButtonStyle}
+        activeTab={activeTab}
+        addButtonStyle={addButtonStyle}
+        canManageOperations={canManageOperations}
+        canMonitorOperations={canMonitorOperations}
+        cardTitleStyle={cardTitleStyle}
+        crudError={crudError}
+        errorBannerStyle={errorBannerStyle}
+        handleFinalizeTrip={handleFinalizeTrip}
+        loadingTableStyle={loadingTableStyle}
+        loadingTrips={loadingTrips}
+        openCreateTripModal={openCreateTripModal}
+        statusBadgeStyle={statusBadgeStyle}
+        tableHeaderStyle={tableHeaderStyle}
+        tableStyle={tableStyle}
+        tableWrapperStyle={tableWrapperStyle}
+        tdStyle={tdStyle}
+        thStyle={thStyle}
+        trips={trips}
+        trStyle={trStyle}
+        usersContainerStyle={usersContainerStyle}
+      />
 
       {/* VISTA DE HISTORIAL Y REPORTES DE ALERTAS (Administradores/Supervisores) */}
-      {activeTab === 'alerts' && (user?.tipoRol === 'Administrador' || user?.tipoRol === 'SuperAdministrador' || user?.tipoRol === 'Supervisor') && (
-        (() => {
-          const pageCount = Math.max(1, Math.ceil(historicalAlerts.length / alertsPageSize));
-          const pageItems = historicalAlerts.slice((alertsPage - 1) * alertsPageSize, alertsPage * alertsPageSize);
-          const byType = Object.entries(statAlertsByTipo).sort((a, b) => b[1] - a[1]);
-          const maxType = Math.max(...byType.map(([, n]) => n), 1);
-          const topPilots = statPilotosMasInfracciones.slice(0, 5);
-          const maxPilot = topPilots[0]?.cantidadAlertas || 1;
-          const severity = (tipo: string) => /velocidad/i.test(tipo) ? 'alert' : 'warn';
-          const hasFilters = Boolean(filterFechaInicio || filterFechaFin || filterPiloto || filterTipoAlerta);
-
-          return (
-            <div className="screen alerts-screen">
-              <header className="screen-head">
-                <div>
-                  <h1>Alertas</h1>
-                  <p>Lo que pasó en la carretera y quién necesita atención.</p>
-                </div>
-                <div className="screen-head-actions">
-                  <span className={`status-dot-pill ${wsConnected ? 'is-on' : 'is-off'}`}>
-                    <Wifi size={14} aria-hidden="true" /> {wsConnected ? 'En vivo' : 'Sin conexión'}
-                  </span>
-                  <button type="button" className="pill-button is-ghost" disabled={exportingReport !== null} onClick={handleExportPdf}>
-                    <FileDown size={15} aria-hidden="true" /> {exportingReport === 'pdf' ? 'Generando…' : 'PDF'}
-                  </button>
-                  <button type="button" className="pill-button is-ghost" disabled={exportingReport !== null} onClick={handleExportExcel}>
-                    <Sheet size={15} aria-hidden="true" /> {exportingReport === 'excel' ? 'Generando…' : 'Excel'}
-                  </button>
-                </div>
-              </header>
-
-              <section className="big-stats" aria-label="Resumen">
-                <div>
-                  <span>Infracciones registradas</span>
-                  <strong>{loadingStats ? '—' : Number(statTotalAlerts).toLocaleString()}</strong>
-                </div>
-                <div>
-                  <span>Evento más frecuente</span>
-                  <strong className="is-text">{byType[0]?.[0] || 'Sin eventos'}</strong>
-                </div>
-                <div>
-                  <span>Piloto con más eventos</span>
-                  <strong className="is-text">{topPilots[0]?.nombrePiloto || 'Sin datos'}</strong>
-                </div>
-              </section>
-
-              <div className="alerts-layout">
-                <section className="alerts-feed" aria-label="Historial de alertas">
-                  <form
-                    className="filter-row"
-                    onSubmit={(event) => { event.preventDefault(); setAlertsPage(1); void fetchHistoricalAlerts(); }}
-                  >
-                    <label className="filter-field">
-                      <span>Desde</span>
-                      <input type="date" value={filterFechaInicio} onChange={(e) => setFilterFechaInicio(e.target.value)} />
-                    </label>
-                    <label className="filter-field">
-                      <span>Hasta</span>
-                      <input type="date" value={filterFechaFin} onChange={(e) => setFilterFechaFin(e.target.value)} />
-                    </label>
-                    <div className="filter-field">
-                      <span>Piloto</span>
-                      <AnimatedSelect aria-label="Filtrar alertas por piloto" value={filterPiloto} onChange={(e) => setFilterPiloto(e.target.value)}>
-                        <option value="">Todos</option>
-                        {users.filter(u => u.tipoRol === 'Piloto').map(u => (
-                          <option key={u.idUsuario} value={u.idUsuario}>{u.nombreCompleto}</option>
-                        ))}
-                      </AnimatedSelect>
-                    </div>
-                    <div className="filter-field">
-                      <span>Tipo</span>
-                      <AnimatedSelect aria-label="Filtrar por tipo de alerta" value={filterTipoAlerta} onChange={(e) => setFilterTipoAlerta(e.target.value)}>
-                        <option value="">Todos</option>
-                        <option value="Exceso de Velocidad">Exceso de velocidad</option>
-                        <option value="Frenado Brusco">Frenado brusco</option>
-                        <option value="Aceleración Peligrosa">Aceleración peligrosa</option>
-                        <option value="Giro Brusco">Giro brusco</option>
-                      </AnimatedSelect>
-                    </div>
-                    <div className="filter-buttons">
-                      <button type="submit" className="pill-button">Aplicar</button>
-                      {hasFilters && <button type="button" className="pill-button is-ghost" onClick={handleClearFilters}>Limpiar</button>}
-                    </div>
-                  </form>
-
-                  {loadingHistorical ? (
-                    <p className="feed-empty">Cargando alertas…</p>
-                  ) : pageItems.length === 0 ? (
-                    <p className="feed-empty"><CheckCircle2 size={20} aria-hidden="true" /> No hay alertas con estos filtros.</p>
-                  ) : (
-                    <ol className="alert-feed">
-                      {pageItems.map((a) => {
-                        const level = severity(a.tipoAlerta);
-                        const when = new Date(a.fechaHora);
-                        return (
-                          <li key={a.idAlerta} className="alert-item" data-level={level}>
-                            <span className="alert-item-icon" aria-hidden="true">
-                              {level === 'alert' ? <Gauge size={18} /> : <AlertTriangle size={18} />}
-                            </span>
-                            <div className="alert-item-main">
-                              <strong>{a.tipoAlerta}</strong>
-                              <span>{a.nombrePiloto} · {a.placaAutobus}{a.nombreRuta ? ` · ${a.nombreRuta}` : ''}</span>
-                            </div>
-                            <div className="alert-item-value">
-                              <strong>{a.valorRegistrado}</strong>
-                              {a.limitePermitido != null && <span>límite {a.limitePermitido}</span>}
-                            </div>
-                            <time dateTime={a.fechaHora}>
-                              <span>{when.toLocaleDateString([], { day: '2-digit', month: 'short' })}</span>
-                              {when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </time>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  )}
-
-                  {historicalAlerts.length > 0 && (
-                    <nav className="pager" aria-label="Páginas de alertas">
-                      <span>
-                        {(alertsPage - 1) * alertsPageSize + 1}–{Math.min(alertsPage * alertsPageSize, historicalAlerts.length)} de {historicalAlerts.length.toLocaleString()}
-                      </span>
-                      <div className="pager-controls">
-                        <AnimatedSelect
-                          aria-label="Alertas por página"
-                          value={alertsPageSize}
-                          onChange={(e) => { setAlertsPageSize(Number(e.target.value)); setAlertsPage(1); }}
-                        >
-                          <option value={10}>10 por página</option>
-                          <option value={20}>20 por página</option>
-                          <option value={50}>50 por página</option>
-                        </AnimatedSelect>
-                        <button type="button" className="pill-button is-ghost" disabled={alertsPage <= 1} onClick={() => setAlertsPage(p => Math.max(1, p - 1))}>Anterior</button>
-                        <span className="pager-count">{alertsPage} / {pageCount}</span>
-                        <button type="button" className="pill-button is-ghost" disabled={alertsPage >= pageCount} onClick={() => setAlertsPage(p => Math.min(pageCount, p + 1))}>Siguiente</button>
-                      </div>
-                    </nav>
-                  )}
-                </section>
-
-                <aside className="alerts-side">
-                  <section className="side-card">
-                    <h2><Radio size={15} aria-hidden="true" /> Ahora mismo</h2>
-                    {loadingAlerts ? (
-                      <p className="side-empty">Consultando…</p>
-                    ) : alerts.length === 0 ? (
-                      <p className="side-empty">Sin incidencias recientes.</p>
-                    ) : (
-                      <ul className="mini-feed">
-                        {alerts.slice(0, 5).map((a) => (
-                          <li key={a.idAlerta} data-level={severity(a.tipoAlerta)}>
-                            <div><strong>{a.tipoAlerta}</strong><span>{a.nombrePiloto} · {a.placaAutobus}</span></div>
-                            <time>{new Date(a.fechaHora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-
-                  <section className="side-card">
-                    <h2><BarChart3 size={15} aria-hidden="true" /> Por tipo</h2>
-                    {byType.length === 0 ? <p className="side-empty">Sin datos.</p> : (
-                      <ul className="bar-list">
-                        {byType.map(([tipo, n]) => (
-                          <li key={tipo}>
-                            <div><span>{tipo}</span><strong>{n}</strong></div>
-                            <i style={{ width: `${Math.round((n / maxType) * 100)}%` }} />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-
-                  <section className="side-card">
-                    <h2><Users size={15} aria-hidden="true" /> Pilotos con más eventos</h2>
-                    {topPilots.length === 0 ? <p className="side-empty">Sin datos.</p> : (
-                      <ul className="bar-list is-pilots">
-                        {topPilots.map((p, idx) => (
-                          <li key={`${p.nombrePiloto}-${idx}`}>
-                            <div><span>{idx + 1}. {p.nombrePiloto}</span><strong>{p.cantidadAlertas}</strong></div>
-                            <i style={{ width: `${Math.round((p.cantidadAlertas / maxPilot) * 100)}%` }} />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                </aside>
-              </div>
-            </div>
-          );
-        })()
-      )}
+      <AlertsView
+        activeTab={activeTab}
+        alerts={alerts}
+        alertsPage={alertsPage}
+        alertsPageSize={alertsPageSize}
+        exportingReport={exportingReport}
+        fetchHistoricalAlerts={fetchHistoricalAlerts}
+        filterFechaFin={filterFechaFin}
+        filterFechaInicio={filterFechaInicio}
+        filterPiloto={filterPiloto}
+        filterTipoAlerta={filterTipoAlerta}
+        handleClearFilters={handleClearFilters}
+        handleExportExcel={handleExportExcel}
+        handleExportPdf={handleExportPdf}
+        historicalAlerts={historicalAlerts}
+        loadingAlerts={loadingAlerts}
+        loadingHistorical={loadingHistorical}
+        loadingStats={loadingStats}
+        setAlertsPage={setAlertsPage}
+        setAlertsPageSize={setAlertsPageSize}
+        setFilterFechaFin={setFilterFechaFin}
+        setFilterFechaInicio={setFilterFechaInicio}
+        setFilterPiloto={setFilterPiloto}
+        setFilterTipoAlerta={setFilterTipoAlerta}
+        statAlertsByTipo={statAlertsByTipo}
+        statPilotosMasInfracciones={statPilotosMasInfracciones}
+        statTotalAlerts={statTotalAlerts}
+        user={user}
+        users={users}
+        wsConnected={wsConnected}
+      />
 
 
       {showTripModal && (
@@ -2712,200 +2070,32 @@ export const TelemetryDashboard: React.FC = () => {
       )}
 
       {/* VISTA DE ACTIVIDAD / HISTORIAL DE VIAJES (Inspirada en Uber Activity & Trip Details) */}
-      {activeTab === 'activity' && (
-        (() => {
-          const isPilotUser = user?.tipoRol === 'Piloto';
-          const canDispatchTrips = user?.tipoRol === 'Administrador' || user?.tipoRol === 'SuperAdministrador';
-          const oneWeekAgo = new Date();
-          oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-          oneWeekAgo.setHours(0, 0, 0, 0);
-          const q = activitySearchQuery.trim().toLowerCase();
-          const filtered = trips.filter((t) => {
-            if (isPilotUser) {
-              const matchId = t.idUsuario === user?.idUsuario;
-              const matchName = t.nombrePiloto && user?.nombreCompleto
-                && t.nombrePiloto.trim().toLowerCase() === user.nombreCompleto.trim().toLowerCase();
-              if (!matchId && !matchName) return false;
-            }
-            const matchesSearch = q === ''
-              || (t.nombreRuta && t.nombreRuta.toLowerCase().includes(q))
-              || t.placaAutobus.toLowerCase().includes(q)
-              || t.nombrePiloto.toLowerCase().includes(q);
-            const matchesPilot = activityFilterPilot === '' || t.idUsuario === Number(activityFilterPilot);
-            const matchesStatus = activityFilterStatus === '' || t.estadoViaje === activityFilterStatus;
-            const matchesDate = activityFilterDate === '' || (t.fechaInicio && t.fechaInicio.startsWith(activityFilterDate));
-            let matchesTimeRange = true;
-            if (activityTimeRange === 'week' && !activityFilterDate) {
-              const tripDate = new Date(t.fechaInicio);
-              matchesTimeRange = !isNaN(tripDate.getTime()) && tripDate >= oneWeekAgo;
-            }
-            return matchesSearch && matchesPilot && matchesStatus && matchesDate && matchesTimeRange;
-          });
-
-          const dayLabel = (date: Date) => {
-            const today = new Date(); today.setHours(0, 0, 0, 0);
-            const day = new Date(date); day.setHours(0, 0, 0, 0);
-            const diff = Math.round((today.getTime() - day.getTime()) / 86400000);
-            if (diff === 0) return 'Hoy';
-            if (diff === 1) return 'Ayer';
-            return date.toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' });
-          };
-          const groups: { label: string; items: Viaje[] }[] = [];
-          filtered.forEach((trip) => {
-            const date = new Date(trip.fechaInicio);
-            const label = isNaN(date.getTime()) ? 'Sin fecha' : dayLabel(date);
-            const last = groups[groups.length - 1];
-            if (last && last.label === label) last.items.push(trip);
-            else groups.push({ label, items: [trip] });
-          });
-          const hasFilters = Boolean(activitySearchQuery || activityFilterPilot || activityFilterStatus || activityFilterDate);
-          const openDetail = (trip: Viaje) => { setSelectedTripDetail(trip); setShowTripDetailModal(true); };
-
-          return (
-            <div className="screen trips-screen">
-              <header className="screen-head">
-                <div>
-                  <h1>{isPilotUser ? 'Mis viajes' : 'Viajes'}</h1>
-                  <p>{isPilotUser ? 'Tu viaje de hoy y los que ya hiciste.' : 'Cada salida de la flota, del despacho al cierre.'}</p>
-                </div>
-                <div className="screen-head-actions">
-                  <div className="ops-segment is-inline" role="group" aria-label="Rango de fechas">
-                    <button type="button" aria-pressed={activityTimeRange === 'week'} onClick={() => setActivityTimeRange('week')}>Última semana</button>
-                    <button type="button" aria-pressed={activityTimeRange === 'all'} onClick={() => setActivityTimeRange('all')}>Todo</button>
-                  </div>
-                  {canDispatchTrips && (
-                    <button type="button" className="pill-button is-highlight" onClick={openCreateTripModal}>
-                      <Plus size={16} aria-hidden="true" /> Nuevo despacho
-                    </button>
-                  )}
-                </div>
-              </header>
-
-              {isPilotUser && (
-                loadingActiveTrip ? (
-                  <section className="trip-hero is-muted"><p>Buscando tu viaje…</p></section>
-                ) : activeTrip ? (
-                  <section className="trip-hero" aria-label="Viaje en curso">
-                    <div className="trip-hero-main">
-                      <span>Viaje en curso</span>
-                      <strong>{activeTrip.nombreRuta || 'Ruta libre'}</strong>
-                      <p>Bus {activeTrip.placaAutobus} · salió {new Date(activeTrip.fechaInicio).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-                    </div>
-                    <button type="button" className="pill-button is-highlight" onClick={() => handleFinalizeTrip(activeTrip.idViaje)}>
-                      <CheckCircle2 size={16} aria-hidden="true" /> Finalizar viaje
-                    </button>
-                  </section>
-                ) : (
-                  <section className="trip-hero is-muted">
-                    <div className="trip-hero-main">
-                      <span>Sin viaje asignado</span>
-                      <p>Cuando tu supervisor te despache, aparecerá aquí.</p>
-                    </div>
-                  </section>
-                )
-              )}
-
-              <form className="filter-row" onSubmit={(event) => event.preventDefault()}>
-                <label className="filter-field is-wide">
-                  <span>Buscar</span>
-                  <input type="search" placeholder="Ruta, placa o piloto" value={activitySearchQuery} onChange={(e) => setActivitySearchQuery(e.target.value)} />
-                </label>
-                {!isPilotUser && (
-                  <div className="filter-field">
-                    <span>Piloto</span>
-                    <AnimatedSelect aria-label="Filtrar viajes por piloto" value={activityFilterPilot} onChange={(e) => setActivityFilterPilot(e.target.value)}>
-                      <option value="">Todos</option>
-                      {users.filter(u => u.tipoRol === 'Piloto').map(u => (
-                        <option key={u.idUsuario} value={u.idUsuario}>{u.nombreCompleto}</option>
-                      ))}
-                    </AnimatedSelect>
-                  </div>
-                )}
-                <div className="filter-field">
-                  <span>Estado</span>
-                  <AnimatedSelect aria-label="Filtrar viajes por estado" value={activityFilterStatus} onChange={(e) => setActivityFilterStatus(e.target.value)}>
-                    <option value="">Todos</option>
-                    <option value="En Curso">En curso</option>
-                    <option value="Completado">Completado</option>
-                    <option value="Cancelado">Cancelado</option>
-                  </AnimatedSelect>
-                </div>
-                <label className="filter-field">
-                  <span>Día</span>
-                  <input type="date" value={activityFilterDate} onChange={(e) => setActivityFilterDate(e.target.value)} />
-                </label>
-                {hasFilters && (
-                  <div className="filter-buttons">
-                    <button type="button" className="pill-button is-ghost" onClick={() => {
-                      setActivitySearchQuery(''); setActivityFilterPilot(''); setActivityFilterStatus(''); setActivityFilterDate('');
-                    }}>Limpiar</button>
-                  </div>
-                )}
-              </form>
-
-              {loadingTrips ? (
-                <p className="feed-empty">Cargando viajes…</p>
-              ) : groups.length === 0 ? (
-                <div className="feed-empty is-column">
-                  <p>{activityTimeRange === 'week' ? 'No hay viajes en los últimos 7 días con estos filtros.' : 'No hay viajes con estos filtros.'}</p>
-                  {activityTimeRange === 'week' && (
-                    <button type="button" className="pill-button is-ghost" onClick={() => setActivityTimeRange('all')}>Ver todo el historial</button>
-                  )}
-                </div>
-              ) : (
-                <div className="trip-timeline">
-                  {groups.map((group) => (
-                    <section key={group.label} className="trip-day">
-                      <h2>{group.label}</h2>
-                      <ol>
-                        {group.items.map((trip) => {
-                          const status = trip.estadoViaje === 'En Curso' ? 'live' : trip.estadoViaje === 'Cancelado' ? 'cancelled' : 'done';
-                          const date = new Date(trip.fechaInicio);
-                          const routeName = trip.nombreRuta && trip.nombreRuta !== 'N/D' ? trip.nombreRuta : (trip.destinoNombre || 'Ruta sin guardar');
-                          return (
-                            <li key={trip.idViaje} className="trip-row" data-status={status}>
-                              <time dateTime={trip.fechaInicio}>
-                                {isNaN(date.getTime()) ? '—' : date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                              </time>
-                              <span className="trip-row-dot" aria-hidden="true" />
-                              <button type="button" className="trip-row-main" onClick={() => openDetail(trip)} aria-label={`Ver detalle del viaje ${routeName}`}>
-                                <strong>{routeName}</strong>
-                                <span>{trip.placaAutobus}{isPilotUser ? '' : ` · ${trip.nombrePiloto}`}</span>
-                              </button>
-                              <span className={`trip-status is-${status}`}>
-                                {status === 'live' ? <Radio size={13} aria-hidden="true" /> : status === 'cancelled' ? <AlertTriangle size={13} aria-hidden="true" /> : <CheckCircle2 size={13} aria-hidden="true" />}
-                                {status === 'live' ? 'En curso' : status === 'cancelled' ? 'Cancelado' : 'Completado'}
-                              </span>
-                              {status === 'live' && !isPilotUser && (
-                                <button
-                                  type="button"
-                                  className="pill-button is-ghost trip-row-map"
-                                  onClick={() => {
-                                    setActiveLiveRoutePlaca(trip.placaAutobus);
-                                    setFocusedBusPlaca(trip.placaAutobus);
-                                    setActiveTab('map');
-                                  }}
-                                >
-                                  <Navigation size={14} aria-hidden="true" /> Ver en mapa
-                                </button>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    </section>
-                  ))}
-                  {activityTimeRange === 'week' && (
-                    <button type="button" className="pill-button is-ghost trip-more" onClick={() => setActivityTimeRange('all')}>
-                      Ver todo el historial <ChevronDown size={15} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })()
-      )}
+      <ActivityView
+        activeTab={activeTab}
+        activeTrip={activeTrip}
+        activityFilterDate={activityFilterDate}
+        activityFilterPilot={activityFilterPilot}
+        activityFilterStatus={activityFilterStatus}
+        activitySearchQuery={activitySearchQuery}
+        activityTimeRange={activityTimeRange}
+        handleFinalizeTrip={handleFinalizeTrip}
+        loadingActiveTrip={loadingActiveTrip}
+        loadingTrips={loadingTrips}
+        openCreateTripModal={openCreateTripModal}
+        setActiveLiveRoutePlaca={setActiveLiveRoutePlaca}
+        setActiveTab={setActiveTab}
+        setActivityFilterDate={setActivityFilterDate}
+        setActivityFilterPilot={setActivityFilterPilot}
+        setActivityFilterStatus={setActivityFilterStatus}
+        setActivitySearchQuery={setActivitySearchQuery}
+        setActivityTimeRange={setActivityTimeRange}
+        setFocusedBusPlaca={setFocusedBusPlaca}
+        setSelectedTripDetail={setSelectedTripDetail}
+        setShowTripDetailModal={setShowTripDetailModal}
+        trips={trips}
+        user={user}
+        users={users}
+      />
 
       {showTripDetailModal && selectedTripDetail && (() => {
         const detail = selectedTripDetail;
@@ -3025,634 +2215,35 @@ export const TelemetryDashboard: React.FC = () => {
       })()}
 
       {/* VISTA DE CHAT OPERATIVO EN TIEMPO REAL - CANAL GENERAL Y PRIVADO */}
-      {activeTab === 'chat' && (
-        <div className="dashboard-view chat-view">
-          {/* Panel Izquierdo: Selector de Canales (General vs Privados) */}
-          <div className="chat-channel-panel" style={{
-            width: '320px',
-            backgroundColor: 'var(--surface)',
-            borderRadius: '14px',
-            border: '1px solid var(--line)',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            flexShrink: 0,
-            boxShadow: 'var(--shadow-card)'
-          }}>
-            {/* Selector de Modo */}
-            <div style={{ padding: '14px', borderBottom: '1px solid var(--line)', backgroundColor: 'var(--surface-soft)' }}>
-              <div style={{
-                display: 'flex',
-                backgroundColor: 'var(--surface)',
-                padding: '3px',
-                borderRadius: '10px',
-                border: '1px solid var(--line)',
-                gap: '3px'
-              }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setChatMode('general');
-                  }}
-                  style={{
-                    flex: 1,
-                    padding: '7px 10px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    backgroundColor: chatMode === 'general' ? 'var(--accent)' : 'transparent',
-                    color: chatMode === 'general' ? 'var(--on-accent)' : 'var(--muted)',
-                    fontWeight: 600,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                    boxShadow: chatMode === 'general' ? '0 7px 18px var(--accent-shadow)' : 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '6px'
-                  }}
-                >
-                  <Radio size={14} />
-                  <span>General</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setChatMode('private');
-                    const pilotUsers = users.filter(u => u.tipoRol === 'Piloto');
-                    if (pilotUsers.length > 0) {
-                      const p = selectedChatPilotId && pilotUsers.some(x => x.idUsuario === selectedChatPilotId)
-                        ? pilotUsers.find(x => x.idUsuario === selectedChatPilotId)!
-                        : pilotUsers[0];
-                      setSelectedChatPilotId(p.idUsuario);
-                      setSelectedChatPilotName(p.nombreCompleto);
-                    } else if (user?.tipoRol !== 'Piloto') {
-                      fetchUsers();
-                    }
-                  }}
-                  style={{
-                    flex: 1,
-                    padding: '7px 10px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    backgroundColor: chatMode === 'private' ? 'var(--accent)' : 'transparent',
-                    color: chatMode === 'private' ? 'var(--on-accent)' : 'var(--muted)',
-                    fontWeight: 600,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                    boxShadow: chatMode === 'private' ? '0 7px 18px var(--accent-shadow)' : 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '6px'
-                  }}
-                >
-                  <Users size={14} />
-                  <span>Privado</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowPassengerInbox(true)}
-                  style={{
-                    flex: 1,
-                    padding: '7px 8px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    backgroundColor: 'transparent',
-                    color: 'var(--muted)',
-                    fontWeight: 600,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '6px'
-                  }}
-                >
-                  <MessageCircle size={14} />
-                  <span>Pasajeros</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Contenido del Panel Izquierdo según Modo */}
-            <div style={{ flex: 1, overflowY: 'auto', padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {chatMode === 'general' ? (
-                <>
-                  <div style={{
-                    padding: '12px 14px',
-                    borderRadius: '12px',
-                    backgroundColor: 'var(--accent-soft)',
-                    border: '1px solid var(--accent-line)'
-                  }}>
-                    <div style={{ color: 'var(--accent)', fontWeight: 700, fontSize: '0.86rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Radio size={14} /> Canal de Radio General
-                    </div>
-                    <div style={{ color: 'var(--muted)', fontSize: '0.74rem', marginTop: '2px' }}>Toda la Flota Sincronizada</div>
-                  </div>
-
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--subtle)', textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '8px' }}>
-                    Pilotos en Turno ({users.filter(u => u.tipoRol === 'Piloto').length})
-                  </div>
-                  {users.filter(u => u.tipoRol === 'Piloto').length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '14px', color: 'var(--subtle)', fontSize: '0.78rem' }}>
-                      Cargando conductores...
-                    </div>
-                  ) : (
-                    users.filter(u => u.tipoRol === 'Piloto').map((pilot) => (
-                      <div
-                        key={pilot.idUsuario}
-                        style={{
-                          padding: '10px 12px',
-                          borderRadius: '12px',
-                          backgroundColor: 'var(--surface-soft)',
-                          border: `1px solid ${'var(--line)'}`,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '10px'
-                        }}
-                      >
-                        <div style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '10px',
-                          backgroundColor: 'var(--surface-soft)',
-                          border: `1px solid ${'var(--line)'}`,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontWeight: 700,
-                          fontSize: '0.82rem',
-                          color: 'var(--accent)',
-                          flexShrink: 0
-                        }}>
-                          {pilot.nombreCompleto?.charAt(0) || 'P'}
-                        </div>
-                        <div style={{ flex: 1, overflow: 'hidden' }}>
-                          <div style={{ color: 'var(--ink)', fontWeight: 600, fontSize: '0.84rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {pilot.nombreCompleto} {pilot.idUsuario === user?.idUsuario && ' (Tú)'}
-                          </div>
-                          <div style={{ color: pilot.estado === 'Activo' ? ('var(--success)') : ('var(--subtle)'), fontSize: '0.72rem', marginTop: '1px', fontWeight: 500 }}>
-                            <span className={`presence-label ${pilot.estado === 'Activo' ? 'is-online' : ''}`}><span className="presence-dot" />{pilot.estado === 'Activo' ? 'En línea' : 'Desconectado'}</span>
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </>
-              ) : (
-                /* Modo Privado */
-                <>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--subtle)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    {user?.tipoRol === 'Piloto' ? 'Canal con Despacho' : 'Seleccionar Piloto'}
-                  </div>
-
-                  {user?.tipoRol === 'Piloto' ? (
-                    <div style={{
-                      padding: '12px 14px',
-                      borderRadius: '12px',
-                      backgroundColor: 'var(--accent-soft)',
-                      border: '1px solid var(--accent-line)'
-                    }}>
-                      <div style={{ color: 'var(--accent)', fontWeight: 700, fontSize: '0.86rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <MessageSquare size={14} /> Centro de Despacho
-                      </div>
-                      <div style={{ color: 'var(--muted)', fontSize: '0.74rem', marginTop: '2px' }}>Línea Confidencial Directa</div>
-                    </div>
-                  ) : (
-                    loadingUsers ? (
-                      <div style={{ textAlign: 'center', padding: '20px', color: 'var(--subtle)', fontSize: '0.8rem' }}>
-                        Cargando pilotos...
-                      </div>
-                    ) : users.filter(u => u.tipoRol === 'Piloto').length === 0 ? (
-                      <div style={{ textAlign: 'center', padding: '20px', color: 'var(--subtle)', fontSize: '0.8rem' }}>
-                        <div>No se encontraron pilotos registrados.</div>
-                        <button
-                          type="button"
-                          onClick={() => fetchUsers()}
-                          style={{
-                            marginTop: '10px',
-                            backgroundColor: 'var(--surface)',
-                            color: 'var(--accent)',
-                            border: `1.5px solid ${'var(--line)'}`,
-                            padding: '6px 12px',
-                            borderRadius: '8px',
-                            cursor: 'pointer',
-                            fontSize: '0.75rem',
-                            fontWeight: 600
-                          }}
-                        >
-                          Recargar Pilotos
-                        </button>
-                      </div>
-                    ) : (
-                      users.filter(u => u.tipoRol === 'Piloto').map((pilot) => {
-                        const isActive = selectedChatPilotId === pilot.idUsuario;
-                        return (
-                          <button
-                            key={pilot.idUsuario}
-                            type="button"
-                            onClick={() => {
-                              setSelectedChatPilotId(pilot.idUsuario);
-                              setSelectedChatPilotName(pilot.nombreCompleto);
-                            }}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '10px',
-                              padding: '10px 12px',
-                              borderRadius: '12px',
-                              backgroundColor: isActive ? 'var(--accent-soft)' : ('var(--surface)'),
-                              border: `1px solid ${isActive ? 'var(--accent-line)' : ('var(--line)')}`,
-                              color: 'var(--ink)',
-                              cursor: 'pointer',
-                              textAlign: 'left',
-                              width: '100%',
-                              transition: 'all 0.15s ease',
-                              boxShadow: isActive ? '0 7px 18px var(--accent-shadow)' : 'none'
-                            }}
-                          >
-                            <div style={{
-                              width: '32px',
-                              height: '32px',
-                              borderRadius: '10px',
-                              backgroundColor: isActive ? 'var(--accent-soft)' : ('var(--surface-soft)'),
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontWeight: 700,
-                              fontSize: '0.82rem',
-                              color: 'var(--accent)',
-                              flexShrink: 0
-                            }}>
-                              {pilot.nombreCompleto?.charAt(0) || 'P'}
-                            </div>
-                            <div style={{ flex: 1, overflow: 'hidden' }}>
-                              <div style={{ fontWeight: 600, fontSize: '0.84rem', color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                {pilot.nombreCompleto}
-                              </div>
-                              <div style={{ fontSize: '0.72rem', color: pilot.estado === 'Activo' ? ('var(--success)') : ('var(--subtle)'), marginTop: '1px', fontWeight: 500 }}>
-                                <span className={`presence-label ${pilot.estado === 'Activo' ? 'is-online' : ''}`}><span className="presence-dot" />{pilot.estado === 'Activo' ? 'Operativo' : 'Desconectado'}</span>
-                              </div>
-                            </div>
-                          </button>
-                        );
-                      })
-                    )
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Panel Principal: Conversación */}
-          <div className="chat-conversation-panel" style={{
-            flex: 1,
-            backgroundColor: 'var(--surface)',
-            borderRadius: '14px',
-            border: '1px solid var(--line)',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            boxShadow: 'var(--shadow-card)'
-          }}>
-            {/* Header de Conversación */}
-            <div className="chat-conversation-header" style={{
-              padding: '16px 24px',
-              borderBottom: '1px solid var(--line)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              backgroundColor: 'var(--surface)'
-            }}>
-              <div>
-                <h3 style={{ margin: 0, color: 'var(--ink)', fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700 }}>
-                  <span>
-                    {chatMode === 'general'
-                      ? 'Toda la flota'
-                      : (user?.tipoRol === 'Piloto' ? 'Despacho' : selectedChatPilotName)}
-                  </span>
-                </h3>
-                <p style={{ margin: '2px 0 0 0', color: 'var(--muted)', fontSize: '0.82rem' }}>
-                  {chatMode === 'general'
-                    ? 'Lo ven todos los pilotos y la administración.'
-                    : (user?.tipoRol === 'Piloto' ? 'Solo tú, despacho y supervisión.' : 'Solo este piloto, despacho y supervisión.')}
-                </p>
-              </div>
-
-              <div className="chat-conversation-actions" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                {(user?.tipoRol === 'Administrador' || user?.tipoRol === 'SuperAdministrador') && chatMessages.length > 0 && (
-                  <button
-                    onClick={handleClearChatChannel}
-                    style={{
-                      backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : '#fef2f2',
-                      border: `1px solid ${isDark ? 'rgba(239, 68, 68, 0.3)' : '#fecaca'}`,
-                      borderRadius: '8px',
-                      color: '#ef4444',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      padding: '5px 12px',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px'
-                    }}
-                  >
-                    <Trash2 size={13} />
-                    <span>Vaciar Chat</span>
-                  </button>
-                )}
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  backgroundColor: 'var(--accent-soft)',
-                  padding: '5px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--accent-line)',
-                  color: 'var(--accent)',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  gap: '6px'
-                }}>
-                  <Radio size={12} />
-                  <span>{chatMode === 'general' ? 'CANAL GENERAL' : 'CANAL PRIVADO'}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Hilo de Mensajes */}
-            <div
-              className="chat-messages"
-              ref={chatMessagesContainerRef}
-              onScroll={handleChatScroll}
-              style={{
-                flex: 1,
-                overflowY: 'auto',
-                padding: '20px 24px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '12px',
-                backgroundColor: 'var(--canvas)'
-              }}
-            >
-              {chatLoading ? (
-                <div style={{ margin: 'auto', color: 'var(--muted)', fontSize: '0.88rem' }}>Cargando mensajes...</div>
-              ) : chatMessages.length === 0 ? (
-                <div style={{ margin: 'auto', textAlign: 'center', color: 'var(--muted)', fontSize: '0.88rem' }}>
-                  No hay mensajes en esta conversación.
-                </div>
-              ) : (
-                chatMessages.map((msg) => {
-                  const isMine = msg.idEmisor === user?.idUsuario;
-                  const isAdmin = msg.rolEmisor === 'Administrador' || msg.rolEmisor === 'SuperAdministrador' || msg.rolEmisor === 'Supervisor';
-                  const isCurrentViewerAdmin = user?.tipoRol === 'Administrador' || user?.tipoRol === 'SuperAdministrador';
-                  const isExpanded = !!expandedMessageTimestamps[msg.idMensaje];
-                  const dateStr = msg.fechaHora ? new Date(msg.fechaHora).toLocaleDateString([], { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
-                  const timeStr = msg.fechaHora ? new Date(msg.fechaHora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
-                  const shortTimeStr = msg.fechaHora ? new Date(msg.fechaHora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-                  const senderVisual = getChatSenderVisual(msg.idEmisor, msg.nombreEmisor);
-                  return (
-                    <div
-                      key={msg.idMensaje}
-                      style={{
-                        display: 'flex',
-                        justifyContent: isMine ? 'flex-end' : 'flex-start',
-                        alignItems: 'flex-end',
-                        gap: '9px',
-                        width: '100%'
-                      }}
-                    >
-                      {!isMine && (
-                        <div
-                          aria-label={`Mensaje de ${msg.nombreEmisor}`}
-                          title={msg.nombreEmisor}
-                          style={{
-                            width: '34px',
-                            height: '34px',
-                            borderRadius: '999px',
-                            flexShrink: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            backgroundColor: senderVisual.accent,
-                            color: '#ffffff',
-                            fontSize: '0.72rem',
-                            fontWeight: 900,
-                            letterSpacing: '0.02em',
-                            boxShadow: `0 0 0 3px ${'var(--canvas)'}`
-                          }}
-                        >
-                          {getChatInitials(msg.nombreEmisor)}
-                        </div>
-                      )}
-                      <div
-                        className="chat-message-bubble"
-                        onClick={() => toggleMessageTimestamp(msg.idMensaje)}
-                        onContextMenu={(e) => handleMessageContextMenu(e, msg)}
-                        title={isCurrentViewerAdmin ? "Click para ver fecha/hora • Click derecho para eliminar" : "Click para ver fecha/hora"}
-                        style={{
-                          maxWidth: '72%',
-                          backgroundColor: isMine ? 'var(--accent)' : 'var(--surface)',
-                          border: `1px solid ${isMine ? 'var(--accent)' : 'var(--line)'}`,
-                          borderRadius: '18px',
-                          borderBottomRightRadius: isMine ? '6px' : '18px',
-                          borderBottomLeftRadius: isMine ? '18px' : '6px',
-                          padding: '10px 16px',
-                          color: isMine ? 'var(--on-accent)' : ('var(--ink)'),
-                          cursor: 'pointer',
-                          userSelect: 'none',
-                          position: 'relative',
-                          boxShadow: isDark ? '0 2px 10px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.03)'
-                        }}
-                      >
-                        {!isMine && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                            <span style={{
-                              fontSize: '0.68rem',
-                              fontWeight: 700,
-                              padding: '2px 6px',
-                              borderRadius: '4px',
-                              backgroundColor: isDark ? '#0b0f19aa' : '#ffffffaa',
-                              border: `1px solid ${senderVisual.accent}55`,
-                              color: senderVisual.accent
-                            }}>
-                              {isAdmin ? 'ADMIN' : 'PILOTO'}
-                            </span>
-                            <span style={{ fontSize: '0.8rem', fontWeight: 800, color: senderVisual.accent }}>
-                              {msg.nombreEmisor}
-                            </span>
-                          </div>
-                        )}
-                        <div style={{ fontSize: '0.9rem', lineHeight: '1.45', wordBreak: 'break-word', color: isMine ? 'var(--on-accent)' : ('var(--ink)') }}>
-                          {msg.contenido}
-                        </div>
-                        <div style={{
-                          display: 'flex',
-                          justifyContent: 'flex-end',
-                          alignItems: 'center',
-                          gap: '5px',
-                          marginTop: '5px',
-                          color: isMine ? 'rgba(255,255,255,0.76)' : ('var(--muted)'),
-                          fontSize: '0.68rem',
-                          fontWeight: 600
-                        }}>
-                          {isMine && <span>Tú</span>}
-                          {isMine && <span>·</span>}
-                          <span>{shortTimeStr}</span>
-                        </div>
-                        {isExpanded && (
-                          <div style={{
-                            fontSize: '0.72rem',
-                            color: isMine ? 'rgba(255,255,255,0.86)' : ('var(--muted)'),
-                            marginTop: '6px',
-                            paddingTop: '6px',
-                            borderTop: `1px solid ${isMine ? 'rgba(255,255,255,0.3)' : `${senderVisual.accent}44`}`,
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            gap: '12px'
-                          }}>
-                            <span>{dateStr}</span>
-                            <span style={{ fontWeight: 600 }}>{timeStr}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Chips de Respuestas Rápidas */}
-            <div className="chat-quick-replies" style={{
-              padding: '10px 24px',
-              backgroundColor: 'var(--surface)',
-              borderTop: `1px solid ${'var(--surface-soft)'}`,
-              display: 'flex',
-              gap: '8px',
-              overflowX: 'auto',
-              flexShrink: 0
-            }}>
-              {(chatMode === 'general'
-                ? (user?.tipoRol === 'Piloto'
-                    ? [
-                        { label: 'Tráfico denso', text: 'Aviso de Piloto: Tráfico pesado en el tramo actual, avance lento.' },
-                        { label: 'Parada momentánea', text: 'Aviso de Piloto: Realizando parada breve por tráfico/pasajeros.' },
-                        { label: 'Falla mecánica', text: 'Precaución: Revisión técnica preventiva en curso en mi unidad.' },
-                        { label: 'En ruta sin novedades', text: 'Reporte: En ruta normal y cumpliendo itinerario.' }
-                      ]
-                    : [
-                        { label: 'Aviso General', text: 'Atención a todos los pilotos: Mantener velocidad moderada y precaución.' },
-                        { label: 'Alerta Lluvia', text: 'Alerta Meteorológica: Reporte de lluvia en ruta, aumenten distancia de frenado.' },
-                        { label: 'Desvío de Flota', text: 'Indicación General: Hay desvíos por trabajos en la vía principal.' },
-                        { label: 'Enterado y recibido', text: 'Enterado del reporte de la flota. Buen turno y precaución.' }
-                      ]
-                  )
-                : (user?.tipoRol === 'Piloto'
-                    ? [
-                        { label: 'Consulta Directa', text: 'Buenos días central, solicito información sobre el siguiente horario de salida.' },
-                        { label: 'Reporte Privado', text: 'Central, me detengo momentáneamente por inconveniente menor en la unidad.' },
-                        { label: 'Turno Iniciado', text: 'Iniciando recorrido asignado con unidad en perfecto estado.' }
-                      ]
-                    : [
-                        { label: 'Moderar Velocidad', text: 'Favor de reducir la velocidad en el siguiente tramo por seguridad vial.' },
-                        { label: 'Nueva Indicación', text: 'Te asignamos un ajuste temporal de parada en la siguiente estación.' },
-                        { label: 'Recibido Directo', text: 'Recibido y registrado en la bitácora de despacho.' }
-                      ]
-                  )
-              ).map((chip, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleSendChatMessage(chip.text, 'alerta')}
-                  disabled={user?.tipoRol === 'Supervisor'}
-                  style={{
-                    backgroundColor: 'var(--surface-soft)',
-                    color: 'var(--muted)',
-                    border: `1.5px solid ${'var(--line)'}`,
-                    borderRadius: '10px',
-                    padding: '6px 14px',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
-                    cursor: user?.tipoRol === 'Supervisor' ? 'not-allowed' : 'pointer',
-                    opacity: user?.tipoRol === 'Supervisor' ? 0.48 : 1,
-                    whiteSpace: 'nowrap',
-                    transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = isDark ? '#374151' : '#f1f5f9';
-                    e.currentTarget.style.color = 'var(--ink)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = 'var(--surface-soft)';
-                    e.currentTarget.style.color = 'var(--muted)';
-                  }}
-                >
-                  {chip.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Formulario de Envío de Mensaje */}
-            <form
-              className="chat-composer"
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSendChatMessage();
-              }}
-              style={{
-                padding: '16px 24px',
-                borderTop: `1px solid ${'var(--surface-soft)'}`,
-                display: 'flex',
-                gap: '12px',
-                alignItems: 'center',
-                backgroundColor: 'var(--surface)',
-                flexShrink: 0
-              }}
-            >
-              <input
-                type="text"
-                placeholder={user?.tipoRol === 'Supervisor' ? 'Canal disponible en modo auditoría' : chatMode === 'general' ? 'Escribe un mensaje al canal general de la flota...' : 'Visible para el piloto, administración y supervisión...'}
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                disabled={user?.tipoRol === 'Supervisor'}
-                style={{
-                  ...formInputStyle,
-                  backgroundColor: 'var(--surface-soft)',
-                  borderColor: 'var(--line)',
-                  color: 'var(--ink)',
-                  padding: '12px 18px',
-                  borderRadius: '14px',
-                  fontSize: '0.9rem',
-                  fontWeight: 500
-                }}
-              />
-              <button
-                type="submit"
-                disabled={user?.tipoRol === 'Supervisor' || !chatInput.trim() || chatSending}
-                style={{
-                  ...saveButtonStyle,
-                  backgroundColor: user?.tipoRol !== 'Supervisor' && chatInput.trim() && !chatSending ? 'var(--accent)' : ('var(--line-strong)'),
-                  padding: '12px 22px',
-                  borderRadius: '14px',
-                  opacity: user?.tipoRol !== 'Supervisor' && chatInput.trim() && !chatSending ? 1 : 0.6,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  fontWeight: 600,
-                  fontSize: '0.88rem',
-                  boxShadow: user?.tipoRol !== 'Supervisor' && chatInput.trim() && !chatSending ? '0 7px 18px var(--accent-shadow)' : 'none'
-                }}
-              >
-                <Send size={15} />
-                <span>{chatSending ? 'Enviando...' : 'Enviar'}</span>
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      <ChatView
+        activeTab={activeTab}
+        chatInput={chatInput}
+        chatLoading={chatLoading}
+        chatMessages={chatMessages}
+        chatMessagesContainerRef={chatMessagesContainerRef}
+        chatMode={chatMode}
+        chatSending={chatSending}
+        expandedMessageTimestamps={expandedMessageTimestamps}
+        fetchUsers={fetchUsers}
+        formInputStyle={formInputStyle}
+        handleChatScroll={handleChatScroll}
+        handleClearChatChannel={handleClearChatChannel}
+        handleMessageContextMenu={handleMessageContextMenu}
+        handleSendChatMessage={handleSendChatMessage}
+        isDark={isDark}
+        loadingUsers={loadingUsers}
+        saveButtonStyle={saveButtonStyle}
+        selectedChatPilotId={selectedChatPilotId}
+        selectedChatPilotName={selectedChatPilotName}
+        setChatInput={setChatInput}
+        setChatMode={setChatMode}
+        setSelectedChatPilotId={setSelectedChatPilotId}
+        setSelectedChatPilotName={setSelectedChatPilotName}
+        setShowPassengerInbox={setShowPassengerInbox}
+        toggleMessageTimestamp={toggleMessageTimestamp}
+        user={user}
+        users={users}
+      />
 
       {qrBus && <BusQrModal idAutobus={qrBus.idAutobus} placa={qrBus.placa} onClose={() => setQrBus(null)} />}
       {stopsRoute && (
@@ -3665,81 +2256,14 @@ export const TelemetryDashboard: React.FC = () => {
       {showPassengerInbox && <PassengerInbox readOnly={user?.tipoRol === 'Supervisor'} onClose={() => setShowPassengerInbox(false)} />}
 
       {/* Menú Contextual Flotante de Click Derecho en Mensajes */}
-      {chatContextMenu && chatContextMenu.visible && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          style={{
-            position: 'fixed',
-            top: Math.min(chatContextMenu.y, window.innerHeight - 90),
-            left: Math.min(chatContextMenu.x, window.innerWidth - 180),
-            backgroundColor: 'var(--surface)',
-            border: `1px solid ${'var(--line)'}`,
-            borderRadius: '12px',
-            padding: '4px',
-            boxShadow: isDark ? '0 12px 30px rgba(0, 0, 0, 0.6)' : '0 12px 30px rgba(0, 0, 0, 0.12)',
-            zIndex: 99999,
-            minWidth: '160px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '2px'
-          }}
-        >
-          <button
-            onClick={() => {
-              const id = chatContextMenu.idMensaje;
-              setChatContextMenu(null);
-              toggleMessageTimestamp(id);
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              backgroundColor: 'transparent',
-              border: 'none',
-              color: 'var(--ink)',
-              padding: '8px 12px',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              textAlign: 'left',
-              fontSize: '0.82rem',
-              fontWeight: 600,
-              width: '100%',
-              transition: 'background 0.15s ease'
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--surface-soft)'}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-          >
-            Ver Fecha y Hora
-          </button>
-          {(user?.tipoRol === 'Administrador' || user?.tipoRol === 'SuperAdministrador') && (
-            <button
-              onClick={() => {
-                const id = chatContextMenu.idMensaje;
-                setChatContextMenu(null);
-                handleDeleteChatMessage(id);
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                backgroundColor: 'transparent',
-                border: 'none',
-                color: '#ef4444',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                textAlign: 'left',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                width: '100%',
-                transition: 'background 0.15s ease'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fef2f2'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              Eliminar Mensaje
-            </button>
-          )}
-        </div>
-      )}
+      <ChatContextMenu
+        chatContextMenu={chatContextMenu}
+        handleDeleteChatMessage={handleDeleteChatMessage}
+        isDark={isDark}
+        setChatContextMenu={setChatContextMenu}
+        toggleMessageTimestamp={toggleMessageTimestamp}
+        user={user}
+      />
 
       <ToastViewport notifications={notifications} onDismiss={dismissNotification} />
       <ConfirmationDialog

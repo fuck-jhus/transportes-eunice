@@ -195,7 +195,9 @@ test('reduced-motion mode moves directly to the real reading without an animatio
 });
 test('map remains mounted between tabs; modals are gated and toolbar cannot cover map zoom', () => {
   const app = fs.readFileSync(path.join(root, 'App.tsx'), 'utf8');
-  const screen = fs.readFileSync(path.join(root, 'src/screens/LiveMapScreen.tsx'), 'utf8');
+  // La pantalla del mapa está repartida entre LiveMapScreen.tsx y la carpeta liveMap/.
+  const screen = ['src/screens/LiveMapScreen.tsx', ...fs.readdirSync(path.join(root, 'src/screens/liveMap')).map((f) => `src/screens/liveMap/${f}`)]
+    .map((file) => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
   assert.match(app, /case 'map':\s*return null/);
   assert.match(app, /opacity: activeTab === 'map' \? 1 : 0/);
   assert.match(screen, /visible=\{active && showFleetModal\}/);

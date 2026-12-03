@@ -109,9 +109,9 @@ export const RoutesScreen: React.FC<{ user: UserSession; onNavigate?: (target: N
               <Text style={styles.formSubtitle}>Podrás seleccionarlo al despachar una unidad.</Text>
             </View>
           </View>
-          <AppTextField label="Nombre de la ruta" value={nombreRuta} onChangeText={setNombreRuta} maxLength={100} placeholder="Ej. Terminal Minerva - Parque Central" />
-          <AppTextField label="Origen" value={origen} onChangeText={setOrigen} maxLength={100} placeholder="Ej. Terminal Minerva" />
-          <AppTextField label="Destino" value={destino} onChangeText={setDestino} maxLength={100} placeholder="Ej. Parque Central" />
+          <AppTextField label="Nombre de la ruta" value={nombreRuta} onChangeText={setNombreRuta} maxLength={100} placeholder="Ej. Melchor de Mencos - Flores" />
+          <AppTextField label="Origen" value={origen} onChangeText={setOrigen} maxLength={100} placeholder="Ej. Barrio El Campito, Melchor de Mencos" />
+          <AppTextField label="Destino" value={destino} onChangeText={setDestino} maxLength={100} placeholder="Ej. Flores, Petén" />
           <View style={styles.formAction}>
             <PrimaryButton label={saving ? 'Guardando...' : 'Guardar ruta'} icon="save" disabled={saving} onPress={() => void handleSave()} />
           </View>
