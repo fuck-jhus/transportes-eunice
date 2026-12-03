@@ -1692,7 +1692,7 @@ export const TelemetryDashboard: React.FC = () => {
   };
 
   return (
-    <div className="app-shell" style={containerStyle}>
+    <div className={`app-shell mp-shell${activeTab === 'map' || activeTab === 'telemetry' ? ' is-map' : ''}`} style={containerStyle}>
       <DashboardSidebar
         activeTab={activeTab}
         isDark={isDark}

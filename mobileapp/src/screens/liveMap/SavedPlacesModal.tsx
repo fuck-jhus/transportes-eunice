@@ -6,6 +6,7 @@ import { DEFAULT_CENTER, formatRelativeTime, getDistanceKm } from './geo';
 import { type NavigationPlace } from '../../types/navigation';
 import React from 'react';
 import type { SavedLocation } from '../LiveMapScreen';
+import { fonts } from '../../theme/fonts';
 
 export interface SavedPlacesModalProps {
   active: boolean;
@@ -53,13 +54,13 @@ export const SavedPlacesModal: React.FC<SavedPlacesModalProps> = ({
                   <Text style={[styles.planModalTitle, mapTheme === 'light' && styles.planModalTitleLight]}>
                     Ubicaciones Guardadas
                   </Text>
-                  <Text style={{ color: '#71717a', fontSize: 12, marginTop: 1 }}>
+                  <Text style={{ color: '#71717a', fontFamily: fonts.regular, fontSize: 12, marginTop: 1 }}>
                     Puntos frecuentes y paradas personalizadas
                   </Text>
                 </View>
               </View>
               <TouchableOpacity onPress={() => setShowSavedPlacesModal(false)} style={styles.closeModalCircleBtn} activeOpacity={0.7}>
-                <Feather name="x" size={16} color={mapTheme === 'light' ? '#6f7c89' : '#9aa7b4'} />
+                <Feather name="x" size={16} color={mapTheme === 'light' ? '#7d8184' : '#a3a7aa'} />
               </TouchableOpacity>
             </View>
 
@@ -81,7 +82,7 @@ export const SavedPlacesModal: React.FC<SavedPlacesModalProps> = ({
                 <Text style={styles.addNewPlaceTitle}>Agregar ubicación nueva</Text>
                 <Text style={styles.addNewPlaceSub}>Toca aquí para elegir el punto exacto en el mapa</Text>
               </View>
-              <Feather name="chevron-right" size={16} color="#1f5c46" />
+              <Feather name="chevron-right" size={16} color="#0d0d0d" />
             </TouchableOpacity>
 
             {/* Lista de Ubicaciones Guardadas */}
@@ -97,7 +98,7 @@ export const SavedPlacesModal: React.FC<SavedPlacesModalProps> = ({
 
                 {savedFavorites.length === 0 ? (
                   <View style={styles.emptySavedPlacesBox}>
-                    <Feather name="map-pin" size={28} color="#6f7c89" style={{ marginBottom: 8 }} />
+                    <Feather name="map-pin" size={28} color="#7d8184" style={{ marginBottom: 8 }} />
                     <Text style={[styles.emptySavedPlacesText, mapTheme === 'light' && styles.emptySavedPlacesTextLight]}>
                       Aún no tienes ubicaciones guardadas
                     </Text>
@@ -186,7 +187,7 @@ export const SavedPlacesModal: React.FC<SavedPlacesModalProps> = ({
                           </Text>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
                             <Feather name="clock" size={10} color="#60a5fa" />
-                            <Text style={{ color: '#60a5fa', fontSize: 10, fontWeight: '700' }}>
+                            <Text style={{ color: '#60a5fa', fontSize: 10, fontFamily: fonts.bold }}>
                               {formatRelativeTime(trip.timestamp || Date.now())}
                             </Text>
                           </View>

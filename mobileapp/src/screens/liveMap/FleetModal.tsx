@@ -63,7 +63,7 @@ export const FleetModal: React.FC<FleetModalProps> = ({
 
             <View style={styles.fleetModalHeader}>
               <View style={[styles.fleetModalHeaderIcon, mapTheme === 'light' && styles.fleetModalHeaderIconLight]}>
-                <MaterialCommunityIcons name="bus" size={20} color="#1f5c46" />
+                <MaterialCommunityIcons name="bus" size={20} color="#0d0d0d" />
               </View>
               <View style={styles.fleetModalHeaderCopy}>
                 <Text numberOfLines={1} style={[styles.fleetModalTitle, mapTheme === 'light' && styles.fleetModalTitleLight]}>
@@ -85,18 +85,18 @@ export const FleetModal: React.FC<FleetModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Cerrar flota"
               >
-                <Feather name="x" size={20} color={mapTheme === 'light' ? '#33404d' : '#ffffff'} />
+                <Feather name="x" size={20} color={mapTheme === 'light' ? '#333638' : '#ffffff'} />
               </TouchableOpacity>
             </View>
 
             {realFleetBuses.length > 0 ? (
               <>
                 <View style={[styles.fleetSearchBox, mapTheme === 'light' && styles.fleetSearchBoxLight]}>
-                  <Feather name="search" size={17} color={mapTheme === 'light' ? '#6f7c89' : '#9aa7b4'} />
+                  <Feather name="search" size={17} color={mapTheme === 'light' ? '#7d8184' : '#a3a7aa'} />
                   <TextInput
                     style={[styles.fleetSearchInput, mapTheme === 'light' && styles.fleetSearchInputLight]}
                     placeholder="Buscar placa, piloto o ruta"
-                    placeholderTextColor={mapTheme === 'light' ? '#6f7c89' : '#9aa7b4'}
+                    placeholderTextColor={mapTheme === 'light' ? '#7d8184' : '#a3a7aa'}
                     value={fleetSearchFilter}
                     onChangeText={setFleetSearchFilter}
                     returnKeyType="search"
@@ -108,7 +108,7 @@ export const FleetModal: React.FC<FleetModalProps> = ({
                       accessibilityRole="button"
                       accessibilityLabel="Limpiar búsqueda"
                     >
-                      <Feather name="x" size={15} color={mapTheme === 'light' ? '#6f7c89' : '#9aa7b4'} />
+                      <Feather name="x" size={15} color={mapTheme === 'light' ? '#7d8184' : '#a3a7aa'} />
                     </TouchableOpacity>
                   ) : null}
                 </View>
@@ -116,7 +116,7 @@ export const FleetModal: React.FC<FleetModalProps> = ({
                 {filteredBuses.length === 0 ? (
                   <View style={[styles.fleetEmptyState, styles.fleetSearchEmptyState, mapTheme === 'light' && styles.fleetEmptyStateLight]}>
                     <View style={[styles.fleetEmptyIcon, mapTheme === 'light' && styles.fleetEmptyIconLight]}>
-                      <Feather name="search" size={23} color="#1f5c46" />
+                      <Feather name="search" size={23} color="#0d0d0d" />
                     </View>
                     <Text style={[styles.fleetEmptyTitle, mapTheme === 'light' && styles.fleetEmptyTitleLight]}>
                       No encontramos coincidencias
@@ -134,7 +134,7 @@ export const FleetModal: React.FC<FleetModalProps> = ({
                       keyboardShouldPersistTaps="handled"
                     >
                       {filteredBuses.map((bus) => {
-                        const spdColor = bus.velocidadKmh > 80 ? '#ef4444' : (bus.velocidadKmh > 50 ? '#f59e0b' : '#1f7a52');
+                        const spdColor = bus.velocidadKmh > 80 ? '#ef4444' : (bus.velocidadKmh > 50 ? '#f59e0b' : '#1f9d55');
                         return (
                           <TouchableOpacity
                             key={bus.placaAutobus}
@@ -143,7 +143,7 @@ export const FleetModal: React.FC<FleetModalProps> = ({
                             activeOpacity={0.78}
                           >
                             <View style={[styles.fleetBusItemIcon, mapTheme === 'light' && styles.fleetBusItemIconLight]}>
-                              <MaterialCommunityIcons name="bus" size={20} color="#1f5c46" />
+                              <MaterialCommunityIcons name="bus" size={20} color="#0d0d0d" />
                             </View>
                             <View style={styles.fleetBusItemCopy}>
                               <Text numberOfLines={1} style={[styles.fleetBusItemPlate, mapTheme === 'light' && styles.fleetBusItemPlateLight]}>
@@ -160,7 +160,7 @@ export const FleetModal: React.FC<FleetModalProps> = ({
                               <View style={[styles.fleetBusItemSpeedBadge, { backgroundColor: spdColor }]}>
                                 <Text style={styles.fleetBusItemSpeedText}>{Math.max(0, Math.round(bus.velocidadKmh || 0))} km/h</Text>
                               </View>
-                              <Feather name="chevron-right" size={18} color={mapTheme === 'light' ? '#9aa7b4' : '#6f7c89'} />
+                              <Feather name="chevron-right" size={18} color={mapTheme === 'light' ? '#a3a7aa' : '#7d8184'} />
                             </View>
                           </TouchableOpacity>
                         );
@@ -175,7 +175,7 @@ export const FleetModal: React.FC<FleetModalProps> = ({
             ) : (
               <View style={[styles.fleetEmptyState, mapTheme === 'light' && styles.fleetEmptyStateLight]}>
                 <View style={[styles.fleetEmptyIcon, mapTheme === 'light' && styles.fleetEmptyIconLight]}>
-                  <MaterialCommunityIcons name="bus-stop" size={28} color="#1f5c46" />
+                  <MaterialCommunityIcons name="bus-stop" size={28} color="#0d0d0d" />
                 </View>
                 <Text style={[styles.fleetEmptyTitle, mapTheme === 'light' && styles.fleetEmptyTitleLight]}>
                   Sin ubicaciones recientes

@@ -14,7 +14,7 @@ const ensureChannel = () => {
     description: 'Aviso inmediato cuando el autobús pasa el límite de velocidad.',
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: VIBRATION_PATTERN,
-    lightColor: '#B23A2E',
+    lightColor: '#d92d20',
     sound: 'default',
     bypassDnd: true,
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,

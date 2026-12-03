@@ -15,6 +15,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type AppColors, useAppTheme } from '../theme/AppTheme';
+import { fonts } from '../theme/fonts';
 
 export const DialogViewport = ({ children }: { children: React.ReactNode }) => {
   const { colors } = useAppTheme();
@@ -89,7 +90,7 @@ export const PrimaryButton = ({
 }) => {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const tint = variant === 'danger' ? colors.danger : variant === 'secondary' ? colors.ink : colors.onAccent;
+  const tint = variant === 'danger' ? colors.danger : variant === 'secondary' ? colors.ink : colors.onHighlight;
   return (
     <Pressable
       accessibilityRole="button"
@@ -156,13 +157,13 @@ export const EmptyState = ({ icon, title, message }: {
 };
 
 export const uiStyles = (colors: AppColors) => StyleSheet.create({
-  sectionEyebrow: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
-  sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: '800', marginTop: 2, letterSpacing: -0.3 },
-  body: { color: colors.muted, fontSize: 13.5, lineHeight: 20 },
-  title: { color: colors.ink, fontSize: 15.5, fontWeight: '700' },
+  sectionEyebrow: { color: colors.muted, fontSize: 11, fontFamily: fonts.bold, letterSpacing: 0.4 },
+  sectionTitle: { color: colors.ink, fontSize: 18, fontFamily: fonts.extrabold, marginTop: 2, letterSpacing: -0.3 },
+  body: { color: colors.muted, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20 },
+  title: { color: colors.ink, fontSize: 15.5, fontFamily: fonts.bold },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: colors.surfaceSoft },
-  badgeText: { color: colors.muted, fontSize: 11.5, fontWeight: '700' },
+  badgeText: { color: colors.muted, fontSize: 11.5, fontFamily: fonts.bold },
 });
 
 const createStyles = (colors: AppColors) => StyleSheet.create({
@@ -173,25 +174,25 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   headerCopy: { flex: 1, minWidth: 0 },
   headerAction: { flexShrink: 0 },
   headerActionCompact: { alignSelf: 'stretch' },
-  headerTitle: { color: colors.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
-  headerSubtitle: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  card: { padding: 18, borderRadius: 24, backgroundColor: colors.surface },
-  button: { minHeight: 50, borderRadius: 25, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  primaryButton: { backgroundColor: colors.accent },
+  headerTitle: { color: colors.ink, fontSize: 20, fontFamily: fonts.extrabold, letterSpacing: -0.4 },
+  headerSubtitle: { color: colors.muted, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
+  card: { padding: 18, borderRadius: 20, backgroundColor: colors.surface },
+  button: { minHeight: 52, borderRadius: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  primaryButton: { backgroundColor: colors.highlight },
   secondaryButton: { backgroundColor: colors.surfaceSoft },
   dangerButton: { backgroundColor: colors.dangerSoft },
   buttonPressed: { opacity: 0.85, transform: [{ scale: 0.985 }] },
   disabled: { opacity: 0.45 },
-  buttonText: { fontSize: 14, fontWeight: '700' },
+  buttonText: { fontSize: 14, fontFamily: fonts.bold },
   field: { gap: 7 },
-  label: { color: colors.ink, fontSize: 13, fontWeight: '600' },
-  input: { minHeight: 50, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceSoft, color: colors.ink, paddingHorizontal: 16, fontSize: 15 },
-  chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.surface },
+  label: { color: colors.ink, fontSize: 13, fontFamily: fonts.semibold },
+  input: { minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: colors.surface, color: colors.ink, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 15 },
+  chip: { minHeight: 40, borderRadius: 999, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.surface },
   chipActive: { backgroundColor: colors.ink },
-  chipText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+  chipText: { color: colors.muted, fontSize: 13, fontFamily: fonts.semibold },
   chipTextActive: { color: colors.canvas },
   emptyState: { alignItems: 'center', paddingVertical: 34 },
   emptyIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSoft },
-  emptyTitle: { color: colors.ink, fontSize: 16, fontWeight: '700', marginTop: 14 },
-  emptyMessage: { color: colors.muted, fontSize: 13.5, lineHeight: 20, textAlign: 'center', marginTop: 5, maxWidth: 320 },
+  emptyTitle: { color: colors.ink, fontSize: 16, fontFamily: fonts.bold, marginTop: 14 },
+  emptyMessage: { color: colors.muted, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20, textAlign: 'center', marginTop: 5, maxWidth: 320 },
 });

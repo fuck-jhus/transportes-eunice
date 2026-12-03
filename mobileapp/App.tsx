@@ -19,11 +19,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { ToastProvider, useToast } from './src/context/ToastContext';
-import { AppThemeProvider, type AppColors, useAppTheme } from './src/theme/AppTheme';
+import { useFonts } from 'expo-font';
+import { AppThemeProvider, type AppColors, useAppTheme, fonts } from './src/theme/AppTheme';
+import { fontAssets } from './src/theme/fontAssets';
 import { useLiveTelemetryStreamer } from './src/hooks/useLiveTelemetryStreamer';
 import { useNavigationSession } from './src/hooks/useNavigationSession';
 import { useSpeedAlert } from './src/hooks/useSpeedAlert';
 import { SpeedAlertBanner } from './src/components/SpeedAlertBanner';
+import { OnboardingGuide, guideStepsFor } from './src/components/OnboardingGuide';
 import type { NavigationTarget } from './src/types/navigation';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { PilotDashboardScreen } from './src/screens/PilotDashboardScreen';
@@ -89,6 +92,7 @@ const MainNavigator: React.FC = () => {
   const [alertOpenTarget, setAlertOpenTarget] = useState<AlertPushTarget | null>(null);
   const [chatUnreadCount, setChatUnreadCount] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutPending, setLogoutPending] = useState(false);
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
@@ -138,6 +142,21 @@ const MainNavigator: React.FC = () => {
   }, [isPrivacyMode, navigation.state, navigation.calculateRoutes, tracking.location, tracking.accuracy]);
 
   const isPilot = user?.tipoRol === 'Piloto';
+
+  // Guía de inicio: se muestra sola la primera vez que cada usuario entra en este teléfono.
+  const guideKey = user ? `@guia_inicio_v1_${user.idUsuario}` : null;
+  useEffect(() => {
+    if (!guideKey) return;
+    let cancelled = false;
+    AsyncStorage.getItem(guideKey)
+      .then((seen) => { if (!cancelled && seen !== '1') setGuideOpen(true); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [guideKey]);
+  const closeGuide = () => {
+    setGuideOpen(false);
+    if (guideKey) void AsyncStorage.setItem(guideKey, '1').catch(() => {});
+  };
   // Solo avisa durante un viaje asignado y con GPS reciente; en privacidad no hay lecturas.
   const speedAlert = useSpeedAlert(user?.idUsuario, tracking.speedKmh, tracking.locationFresh !== false,
     isPilot && !isPrivacyMode && Boolean(tracking.assignedTrip), tracking.locationTimestamp);
@@ -170,7 +189,7 @@ const MainNavigator: React.FC = () => {
     if (tab.id === 'alerts' || tab.id === 'buses') return isAdministrator || isSupervisor;
     if (tab.id === 'users') return isAdministrator;
     return true;
-  }), [isAdministrator, isPilot, isSupervisor]);
+  }).map((tab) => (tab.id === 'map' && isPilot ? { ...tab, label: 'Mapa' } : tab)), [isAdministrator, isPilot, isSupervisor]);
 
   useEffect(() => {
     if (!visibleTabs.some((tab) => tab.id === activeTab)) setActiveTab('map');
@@ -415,6 +434,10 @@ const MainNavigator: React.FC = () => {
           <Feather name={isDark ? 'sun' : 'moon'} size={17} color={colors.accent} />
           <Text style={styles.navUtilityText}>{isDark ? 'Modo claro' : 'Modo oscuro'}</Text>
         </Pressable>
+        <Pressable style={styles.navUtilityButton} onPress={() => { setDrawerOpen(false); setGuideOpen(true); }}>
+          <Feather name="help-circle" size={17} color={colors.accent} />
+          <Text style={styles.navUtilityText}>Guía de inicio</Text>
+        </Pressable>
         <Pressable style={[styles.navUtilityButton, styles.logoutButton]} onPress={requestLogout}>
           <Feather name="log-out" size={17} color={colors.danger} />
           <Text style={[styles.navUtilityText, { color: colors.danger }]}>Cerrar sesión</Text>
@@ -428,19 +451,27 @@ const MainNavigator: React.FC = () => {
   );
 
   const mobilePrimaryTabs = visibleTabs.slice(0, 3);
+  const moreActive = !mobilePrimaryTabs.some((tab) => tab.id === activeTab);
   const title = tabTitles[activeTab];
 
   return (
     <View style={styles.safeArea}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <OnboardingGuide
+        visible={guideOpen}
+        steps={guideStepsFor(user.tipoRol, user.nombreCompleto || '')}
+        onClose={closeGuide}
+        onOpenTab={(tab) => {
+          if (visibleTabs.some((item) => item.id === tab)) { closeGuide(); selectTab(tab as TabType); }
+        }}
+      />
       <View style={styles.shell}>
         {isDesktop && <View style={styles.sidebar}>{navContent}</View>}
 
         <View style={[styles.mainColumn, !isDesktop && { paddingTop: insets.top }]}>
-          <View style={styles.header}>
+          {!(activeTab === 'map' && !isDesktop) && <View style={styles.header}>
             <View style={styles.headerCopy}>
-              <Text style={styles.headerEyebrow}>{title.eyebrow}</Text>
-              <Text style={styles.headerTitle} numberOfLines={2}>{title.title}</Text>
+              <Text style={styles.headerTitle} numberOfLines={1}>{activeTab === 'map' && isPilot ? 'Mapa' : title.title}</Text>
             </View>
             {isDesktop && (
               <Pressable accessibilityRole="button" accessibilityLabel={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} style={styles.themeHeaderButton} onPress={() => void toggleTheme()}>
@@ -456,7 +487,7 @@ const MainNavigator: React.FC = () => {
                 </View>
               )}
             </Pressable>
-          </View>
+          </View>}
 
           {isPilot && activeTab !== 'telemetry' && (
             <View style={styles.trackingBar}>
@@ -476,7 +507,7 @@ const MainNavigator: React.FC = () => {
                 style={[styles.privacyQuickButton, isPrivacyMode && styles.privacyQuickButtonActive]}
                 onPress={() => void togglePrivacy()}
               >
-                <Feather name={isPrivacyMode ? 'play' : 'pause'} size={15} color={isPrivacyMode ? colors.onAccent : colors.warning} />
+                <Feather name={isPrivacyMode ? 'play' : 'pause'} size={15} color={colors.onHighlight} />
                 {!isDesktop ? null : <Text style={[styles.privacyQuickText, isPrivacyMode && { color: colors.onAccent }]}>{isPrivacyMode ? 'Reanudar' : 'Pausar'}</Text>}
               </Pressable>
             </View>
@@ -499,24 +530,26 @@ const MainNavigator: React.FC = () => {
           </View>
 
           {!isDesktop && !keyboardVisible && (
-            <View style={[styles.bottomNav, { paddingBottom: Math.max(insets.bottom, 7) }]}>
+            <View style={[styles.bottomNav, { marginBottom: Math.max(insets.bottom, 10) }]}>
               {mobilePrimaryTabs.map((tab) => {
                 const active = tab.id === activeTab;
                 return (
                   <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} key={tab.id} style={styles.bottomNavItem} onPress={() => selectTab(tab.id)}>
                     <View style={[styles.bottomIconBox, active && styles.bottomIconBoxActive]}>
-                      <Feather name={tab.icon} size={20} color={active ? colors.accent : colors.muted} />
+                      <Feather name={tab.icon} size={20} color={active ? DOCK_ACTIVE : DOCK_MUTED} />
+                      <Text style={[styles.bottomNavLabel, active && styles.bottomNavLabelActive]}>{tab.label}</Text>
+                      {active && <View style={styles.bottomActiveDot} />}
                     </View>
-                    <Text style={[styles.bottomNavLabel, active && styles.bottomNavLabelActive]}>{tab.label}</Text>
                   </Pressable>
                 );
               })}
               <Pressable accessibilityRole="button" accessibilityLabel={`Más secciones${chatUnreadCount ? `, ${chatUnreadCount} mensajes sin leer` : ''}`} style={styles.bottomNavItem} onPress={() => setDrawerOpen(true)}>
-                <View style={styles.bottomIconBox}>
-                  <Feather name="grid" size={20} color={colors.muted} />
+                <View style={[styles.bottomIconBox, moreActive && styles.bottomIconBoxActive]}>
+                  <Feather name="grid" size={20} color={moreActive ? DOCK_ACTIVE : DOCK_MUTED} />
+                  <Text style={[styles.bottomNavLabel, moreActive && styles.bottomNavLabelActive]}>Más</Text>
+                  {moreActive && <View style={styles.bottomActiveDot} />}
                   {chatUnreadCount > 0 && <View style={styles.bottomUnreadBadge}><Text style={styles.navUnreadText}>{chatUnreadCount > 9 ? '9+' : chatUnreadCount}</Text></View>}
                 </View>
-                <Text style={styles.bottomNavLabel}>Más</Text>
               </Pressable>
             </View>
           )}
@@ -617,6 +650,9 @@ const MainNavigator: React.FC = () => {
 };
 
 export default function App() {
+  // Si las fuentes fallan, la app sigue con la fuente del sistema.
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  if (!fontsLoaded && !fontError) return null;
   return (
     <AppThemeProvider>
       <SafeAreaProvider>
@@ -630,80 +666,86 @@ export default function App() {
   );
 }
 
+const DOCK_ACTIVE = '#ffffff';
+const DOCK_MUTED = '#9a9ea1';
+const isDarkDock = (colors: AppColors) => colors.canvas === '#0a0a0a';
+
 const createStyles = (colors: AppColors, isDesktop: boolean) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.canvas },
   shell: { flex: 1, flexDirection: 'row', backgroundColor: colors.canvas },
   loadingScreen: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas },
   loadingMark: { width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent, marginBottom: 22 },
-  loadingTitle: { color: colors.ink, fontSize: 17, fontWeight: '900', marginTop: 15 },
-  loadingSubtitle: { color: colors.muted, fontSize: 11.5, marginTop: 4 },
+  loadingTitle: { color: colors.ink, fontSize: 17, fontFamily: fonts.extrabold, marginTop: 15 },
+  loadingSubtitle: { color: colors.muted, fontFamily: fonts.regular, fontSize: 11.5, marginTop: 4 },
   sidebar: { width: 252, backgroundColor: colors.nav },
   navContent: { flex: 1, backgroundColor: colors.nav },
   brandBlock: { minHeight: 86, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center' },
   brandIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.highlight },
   brandCopy: { flex: 1, marginLeft: 11 },
-  brandName: { color: colors.ink, fontSize: 17, fontWeight: '800' },
-  brandSubtitle: { color: colors.navMuted, fontSize: 12, marginTop: 2 },
+  brandName: { color: colors.ink, fontSize: 17, fontFamily: fonts.extrabold },
+  brandSubtitle: { color: colors.navMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
   drawerClose: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   navList: { paddingHorizontal: 12, paddingVertical: 18, gap: 5 },
-  navSectionLabel: { color: colors.subtle, fontSize: 11, fontWeight: '700', letterSpacing: 0.6, marginHorizontal: 14, marginBottom: 6 },
+  navSectionLabel: { color: colors.subtle, fontSize: 11, fontFamily: fonts.bold, letterSpacing: 0.6, marginHorizontal: 14, marginBottom: 6 },
   navItem: { minHeight: 48, borderRadius: 24, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12, position: 'relative' },
   navItemActive: { backgroundColor: colors.navSoft },
-  navItemText: { flex: 1, color: colors.navMuted, fontSize: 14, fontWeight: '600' },
-  navItemTextActive: { color: colors.ink, fontWeight: '800' },
+  navItemText: { flex: 1, color: colors.navMuted, fontSize: 14, fontFamily: fonts.semibold },
+  navItemTextActive: { color: colors.ink, fontFamily: fonts.extrabold },
   navUnreadBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger },
-  navUnreadText: { color: colors.onStatus, fontSize: 8.5, fontWeight: '900' },
+  navUnreadText: { color: colors.onStatus, fontSize: 8.5, fontFamily: fonts.extrabold },
   navActiveIndicator: { display: 'none' },
   navFooter: { padding: 12, gap: 2 },
   navUtilityButton: { minHeight: 48, borderRadius: 24, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  navUtilityText: { color: colors.navMuted, fontSize: 13.5, fontWeight: '600' },
+  navUtilityText: { color: colors.navMuted, fontSize: 13.5, fontFamily: fonts.semibold },
   logoutButton: {},
   deleteAccountButton: {},
   mainColumn: { flex: 1, minWidth: 0 },
-  header: { minHeight: isDesktop ? 78 : 64, paddingHorizontal: isDesktop ? 28 : 20, paddingTop: isDesktop ? 0 : 6, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.canvas, gap: 10 },
+  header: { minHeight: isDesktop ? 78 : 60, paddingHorizontal: isDesktop ? 28 : 20, paddingTop: isDesktop ? 0 : 4, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.canvas, gap: 10 },
   headerIconButton: { width: 48, height: 48, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.line },
   headerCopy: { flex: 1, minWidth: 0 },
-  headerEyebrow: { color: colors.muted, fontSize: 11, fontWeight: '600', letterSpacing: 0.2, marginBottom: 1 },
-  headerTitle: { color: colors.ink, fontSize: isDesktop ? 24 : 26, fontWeight: '800', letterSpacing: -0.6 },
+  headerEyebrow: { color: colors.muted, fontSize: 11, fontFamily: fonts.semibold, letterSpacing: 0.2, marginBottom: 1 },
+  headerTitle: { color: colors.ink, fontSize: isDesktop ? 26 : 30, fontFamily: fonts.extrabold, letterSpacing: -1 },
   themeHeaderButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   profileChip: { minHeight: 44, minWidth: 44, maxWidth: 230, borderRadius: 22, paddingHorizontal: 4, paddingRight: isDesktop ? 14 : 4, flexDirection: 'row', alignItems: 'center', backgroundColor: isDesktop ? colors.surface : 'transparent' },
-  avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
-  avatarText: { color: colors.accent, fontSize: 15, fontWeight: '800' },
-  profileName: { maxWidth: 150, color: colors.ink, fontSize: 13, fontWeight: '700', marginLeft: 10 },
-  profileRole: { color: colors.muted, fontSize: 11, marginLeft: 10, marginTop: 1 },
-  trackingBar: { minHeight: 52, marginHorizontal: isDesktop ? 28 : 16, marginTop: 4, marginBottom: 4, paddingLeft: 8, paddingRight: 6, borderRadius: 26, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center' },
-  trackingIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
+  avatarText: { color: colors.onAccent, fontSize: 15, fontFamily: fonts.bold },
+  profileName: { maxWidth: 150, color: colors.ink, fontSize: 13, fontFamily: fonts.bold, marginLeft: 10 },
+  profileRole: { color: colors.muted, fontFamily: fonts.regular, fontSize: 11, marginLeft: 10, marginTop: 1 },
+  trackingBar: { minHeight: 56, marginHorizontal: isDesktop ? 28 : 12, marginTop: 4, marginBottom: 8, paddingLeft: 8, paddingRight: 8, borderRadius: 18, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', shadowColor: '#000000', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
+  trackingIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   trackingCopy: { flex: 1, minWidth: 0, marginLeft: 10 },
-  trackingTitle: { color: colors.ink, fontSize: 13, fontWeight: '700' },
-  trackingMeta: { color: colors.muted, fontSize: 11.5, marginTop: 1 },
-  privacyQuickButton: { minWidth: 40, minHeight: 40, borderRadius: 20, paddingHorizontal: isDesktop ? 14 : 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: colors.surfaceSoft },
+  trackingTitle: { color: colors.ink, fontSize: 13, fontFamily: fonts.bold },
+  trackingMeta: { color: colors.muted, fontFamily: fonts.regular, fontSize: 11.5, marginTop: 1 },
+  privacyQuickButton: { minWidth: 44, minHeight: 44, borderRadius: 14, paddingHorizontal: isDesktop ? 14 : 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: colors.highlight },
   privacyQuickButtonActive: { backgroundColor: colors.accent },
-  privacyQuickText: { color: colors.ink, fontSize: 12.5, fontWeight: '700' },
+  privacyQuickText: { color: colors.onHighlight, fontSize: 12.5, fontFamily: fonts.bold },
   screen: { flex: 1, minHeight: 0 },
-  bottomNav: { minHeight: 70, paddingHorizontal: 10, paddingTop: 8, flexDirection: 'row', backgroundColor: colors.surface, shadowColor: '#1e2a24', shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
-  bottomNavItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  bottomIconBox: { width: 56, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  bottomUnreadBadge: { position: 'absolute', right: -7, top: -5, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger, borderWidth: 1.5, borderColor: colors.surface },
-  bottomIconBoxActive: { backgroundColor: colors.accentSoft },
-  bottomNavLabel: { color: colors.muted, fontSize: 11, fontWeight: '600' },
-  bottomNavLabelActive: { color: colors.ink, fontWeight: '800' },
+  // Dock «Mapa primero»: barra negra flotante con un punto naranja en la sección activa.
+  bottomNav: { marginHorizontal: 12, marginTop: 6, padding: 6, borderRadius: 22, flexDirection: 'row', gap: 4, backgroundColor: isDarkDock(colors) ? '#1a1b1c' : '#0d0d0d', borderWidth: isDarkDock(colors) ? 1 : 0, borderColor: '#2a2c2e', shadowColor: '#000000', shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 12 },
+  bottomNavItem: { flex: 1 },
+  bottomIconBox: { minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 3, position: 'relative' },
+  bottomUnreadBadge: { position: 'absolute', right: 10, top: 4, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.highlight },
+  bottomIconBoxActive: { backgroundColor: '#2a2a2a' },
+  bottomActiveDot: { position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, backgroundColor: colors.highlight },
+  bottomNavLabel: { color: DOCK_MUTED, fontSize: 10.5, fontFamily: fonts.semibold },
+  bottomNavLabelActive: { color: DOCK_ACTIVE, fontFamily: fonts.bold },
   drawerLayer: { flex: 1, flexDirection: 'row' },
   drawerBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim },
   drawer: { width: '82%', maxWidth: 320, height: '100%', backgroundColor: colors.nav, shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 30, elevation: 20 },
   modalLayer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  modalBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#04121cb8' },
+  modalBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim },
   confirmCard: { width: '100%', maxWidth: 420, borderRadius: 28, padding: 24, backgroundColor: colors.surface },
   confirmIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.dangerSoft },
-  confirmTitle: { color: colors.ink, fontSize: 20, fontWeight: '800', marginTop: 16 },
-  confirmMessage: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 7 },
+  confirmTitle: { color: colors.ink, fontSize: 20, fontFamily: fonts.extrabold, marginTop: 16 },
+  confirmMessage: { color: colors.muted, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 7 },
   confirmActions: { flexDirection: 'row', gap: 9, marginTop: 22 },
   cancelButton: { flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSoft },
-  cancelText: { color: colors.ink, fontSize: 14, fontWeight: '700' },
+  cancelText: { color: colors.ink, fontSize: 14, fontFamily: fonts.bold },
   confirmLogoutButton: { flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger },
-  confirmLogoutText: { color: colors.onStatus, fontSize: 14, fontWeight: '700' },
-  deletePasswordLabel: { color: colors.ink, fontSize: 11.5, fontWeight: '900', marginTop: 18, marginBottom: 7 },
+  confirmLogoutText: { color: colors.onStatus, fontSize: 14, fontFamily: fonts.bold },
+  deletePasswordLabel: { color: colors.ink, fontSize: 11.5, fontFamily: fonts.extrabold, marginTop: 18, marginBottom: 7 },
   deletePasswordField: { minHeight: 50, borderRadius: 14, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.lineStrong },
-  deletePasswordInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 12.5, paddingVertical: 12 },
+  deletePasswordInput: { flex: 1, minWidth: 0, color: colors.ink, fontFamily: fonts.regular, fontSize: 12.5, paddingVertical: 12 },
   passwordVisibility: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   actionDisabled: { opacity: 0.45 },
 });

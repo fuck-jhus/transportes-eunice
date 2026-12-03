@@ -5,6 +5,7 @@ import api from '../api/client';
 import { ResourceNotice } from '../components/ResourceNotice';
 import { useToast } from '../context/ToastContext';
 import { useAppTheme, type AppColors } from '../theme/AppTheme';
+import { fonts } from '../theme/fonts';
 import { AppTextField, ChoiceChip, EmptyState, PrimaryButton, ScreenHeader, ScreenScroll, SurfaceCard, uiStyles } from '../components/MobileUI';
 
 interface UserItem {
@@ -174,21 +175,21 @@ export const UsersScreen: React.FC = () => {
 const createStyles = (colors: AppColors) => StyleSheet.create({
   formGrid: { gap: 12, marginTop: 17 },
   roleField: { gap: 7 },
-  label: { color: colors.ink, fontSize: 11, fontWeight: '800' },
+  label: { color: colors.ink, fontSize: 11, fontFamily: fonts.extrabold },
   roleChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   formActions: { marginTop: 16, alignItems: 'flex-end' },
   loader: { marginTop: 36 },
   list: { gap: 10 },
   userCard: { flexDirection: 'row', alignItems: 'center' },
   avatar: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentLine },
-  avatarText: { color: colors.accent, fontSize: 16, fontWeight: '900' },
+  avatarText: { color: colors.accent, fontSize: 16, fontFamily: fonts.extrabold },
   userCopy: { flex: 1, minWidth: 0, marginLeft: 12 },
-  userName: { color: colors.ink, fontSize: 14, fontWeight: '900' },
-  username: { color: colors.muted, fontSize: 10.5, marginTop: 2 },
+  userName: { color: colors.ink, fontSize: 14, fontFamily: fonts.extrabold },
+  username: { color: colors.muted, fontFamily: fonts.regular, fontSize: 10.5, marginTop: 2 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   roleBadge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: colors.surfaceRaised },
-  roleBadgeText: { color: colors.muted, fontSize: 9, fontWeight: '900' },
+  roleBadgeText: { color: colors.muted, fontSize: 9, fontFamily: fonts.extrabold },
   stateDot: { width: 6, height: 6, borderRadius: 3 },
-  stateText: { color: colors.subtle, fontSize: 9.5 },
+  stateText: { color: colors.subtle, fontFamily: fonts.regular, fontSize: 9.5 },
   editButton: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
 });
